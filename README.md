@@ -43,6 +43,28 @@ consult → elicit → synthesize → design → close out
 The first supported meeting types will be decision meetings, retrospectives,
 and status syncs.
 
+## Agent inputs: granular commands and JSON bundles
+
+The v1 design supports both small composable commands and atomic JSON input.
+Agents can initialize or revise a complete meeting without making one tool call
+per field, then use granular commands for consultation and corrections:
+
+```bash
+treffen schema validate examples/vendor-decision/meeting.json
+treffen init vendor-decision --input examples/vendor-decision/meeting.json
+treffen -C vendor-decision apply \
+  --input examples/vendor-decision/instruments.json
+
+# A precise later edit remains a small command:
+treffen -C vendor-decision participant update marco --attendance expected
+```
+
+See the complete [meeting bundle](examples/vendor-decision/meeting.json),
+[typed instrument bundle](examples/vendor-decision/instruments.json), and
+[worked tutorial](https://expectedparrot.github.io/treffen/#tutorial). The
+bundled examples describe the target v1 interface; the implementation is still
+in progress.
+
 ## Install the development package
 
 ```bash

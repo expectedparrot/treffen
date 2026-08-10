@@ -1,0 +1,62 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://expectedparrot.github.io/treffen/schemas/meeting-bundle.schema.json",
+  "title": "Treffen meeting bundle",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "project"],
+  "properties": {
+    "schema_version": {"const": "treffen.meeting-bundle/1.0"},
+    "project": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["title", "meeting_type"],
+      "properties": {
+        "title": {"type": "string", "minLength": 1},
+        "meeting_type": {"enum": ["decision", "retro", "status"]},
+        "scheduled_at": {"type": ["string", "null"], "format": "date-time"},
+        "duration_minutes": {"type": ["integer", "null"], "minimum": 1},
+        "timezone": {"type": "string", "minLength": 1},
+        "series_id": {"type": ["string", "null"]}
+      }
+    },
+    "outcome": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["text"],
+      "properties": {
+        "text": {"type": "string", "minLength": 1},
+        "decision_owner": {"type": ["string", "null"]}
+      }
+    },
+    "participants": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "display_name", "attendance_expectation"],
+        "properties": {
+          "id": {"type": "string", "pattern": "^[A-Za-z0-9_-]+$"},
+          "display_name": {"type": "string", "minLength": 1},
+          "role": {"type": ["string", "null"]},
+          "email": {"type": ["string", "null"], "format": "email"},
+          "attendance_expectation": {"enum": ["expected", "not_expected", "unknown"]}
+        }
+      }
+    },
+    "context": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "kind", "text"],
+        "properties": {
+          "id": {"type": "string", "pattern": "^[A-Za-z0-9_-]+$"},
+          "kind": {"enum": ["fact", "hypothesis", "constraint", "history"]},
+          "text": {"type": "string", "minLength": 1},
+          "source": {"type": ["string", "null"]}
+        }
+      }
+    }
+  }
+}

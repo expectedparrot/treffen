@@ -1,0 +1,16 @@
+{
+  "initial": {
+    "type": "manual",
+    "items": [
+      {"id": "best_estimate", "label": "Best estimate", "instructions": "Check when a best estimate in weeks is recorded."},
+      {"id": "range", "label": "Low/high range", "instructions": "Check when plausible low and high estimates are recorded."},
+      {"id": "phases", "label": "Migration phases", "instructions": "Check when the major work phases are named."},
+      {"id": "staffing", "label": "Staffing assumption", "instructions": "Check when the assumed staffing level is explicit."},
+      {"id": "dependencies", "label": "Dependencies", "instructions": "Check when important dependencies are identified."},
+      {"id": "evidence", "label": "Evidence source", "instructions": "Check when the estimate is tied to experience, data, or another source."},
+      {"id": "uncertainty", "label": "Largest uncertainty", "instructions": "Check when the largest source of uncertainty is explicit."},
+      {"id": "falsifier", "label": "Disconfirming evidence", "instructions": "Check when the respondent says what would change the estimate."}
+    ]
+  },
+  "participant_visibility": "hidden"
+}

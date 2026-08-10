@@ -113,8 +113,9 @@ over a confident synthesis from a thin sample.
   see organizer-private evidence.
 - **Participant** — receives a survey or interview and a disclosure explaining
   how responses will be used.
-- **Absentee** — a participant whose input is collected even though they will
-  not attend; otherwise treated as a participant.
+- **Input-only participant** — someone not expected to attend whose input is
+  nevertheless collected. Attendance before the meeting is only an expectation;
+  actual attendance is recorded during close-out.
 - **Calling agent** — conducts the natural-language consultation, proposes CLI
   mutations, runs approved Expected Parrot workflows, and drafts narrative text.
 - **Expected Parrot** — renders/administers instruments and returns responses.
@@ -172,7 +173,7 @@ The proposal includes:
 
 - required meeting outcome;
 - whether a meeting is the right medium;
-- attendees and roles, including absentees;
+- participants and roles, including people not expected to attend;
 - hypotheses to test rather than assume;
 - per-person collection mode and rationale;
 - disclosure and attribution policy;
@@ -194,7 +195,7 @@ Every instrument begins with a plain-language disclosure containing:
 - whether responses are attributed, anonymous in shared outputs, or private to
   the organizer;
 - who will see raw and synthesized responses;
-- how absentee input will be represented;
+- how input from people not expected to attend will be represented;
 - an estimated completion time.
 
 `treffen collection build` writes inspectable Expected Parrot `.ep` packages
@@ -431,15 +432,17 @@ must know its audience and validate the applicable privacy policy first.
   "id": "alice",
   "display_name": "Alice",
   "role": "Engineering lead",
-  "attendance": "attending",
+  "attendance_expectation": "expected",
+  "attendance_outcome": "unknown",
   "collection_mode": "interview",
   "instrument_id": "decision-core",
   "privacy_policy": "attributed"
 }
 ```
 
-Attendance is `attending`, `absent`, or `uncertain`. Collection mode is
-`survey`, `interview`, or `none`.
+`attendance_expectation` is `expected`, `not_expected`, or `unknown`.
+`attendance_outcome` remains `unknown` until close-out, when it may become
+`attended` or `absent`. Collection mode is `survey`, `interview`, or `none`.
 
 ### Normalized response
 
@@ -476,10 +479,101 @@ Attendance is `attending`, `absent`, or `uncertain`. Collection mode is
 Review status is `pending`, `approved`, `edited`, or `rejected`. Edits preserve
 the generated predecessor and evidence links.
 
+## Bulk JSON input
+
+Small commands and bulk input are two views of the same domain model. Small
+commands are best for consultation, correction, and review. JSON bundles let an
+agent create or revise a complete meeting or instrument without twenty tool
+round trips.
+
+```text
+treffen init <dir> --input <bundle.json> [--dry-run]
+treffen -C <dir> apply --input <bundle.json> [--dry-run]
+treffen schema show meeting-bundle|instrument-bundle
+treffen schema validate <bundle.json>
+```
+
+`init --input` accepts project metadata plus any initial organizer state.
+`apply --input` merges entities by stable ID. The entire bundle is validated and
+committed atomically: either every semantic event is appended, or none is. It
+returns the equivalent small commands in `data.equivalent_commands`, making the
+mutation auditable and teachable. Reapplying an identical bundle is a no-op;
+conflicting existing IDs fail unless the bundle explicitly declares an update.
+Bulk input never bypasses plan, external-execution, privacy, design, or close-out
+approval gates.
+
+```json
+{
+  "schema_version": "treffen.meeting-bundle/1.0",
+  "project": {
+    "title": "Choose an analytics vendor",
+    "meeting_type": "decision",
+    "scheduled_at": "2026-08-13T14:00:00-04:00",
+    "duration_minutes": 30,
+    "timezone": "America/New_York"
+  },
+  "outcome": {
+    "text": "Choose Buildly, MetricFlow, or an internal build",
+    "decision_owner": "priya"
+  },
+  "participants": [
+    {
+      "id": "priya",
+      "display_name": "Priya Shah",
+      "role": "Decision owner",
+      "attendance_expectation": "expected"
+    },
+    {
+      "id": "marco",
+      "display_name": "Marco Ruiz",
+      "role": "Finance",
+      "attendance_expectation": "not_expected"
+    }
+  ],
+  "context": [
+    {"id": "history-1", "kind": "history", "text": "The decision was postponed twice."},
+    {"id": "hypothesis-1", "kind": "hypothesis", "text": "Migration estimates may differ."}
+  ]
+}
+```
+
+Instrument bundles use the same durable question fields exposed by individual
+`question add` commands and include flow, group, and Humanize presentation data:
+
+```json
+{
+  "schema_version": "treffen.instrument-bundle/1.0",
+  "instruments": [
+    {
+      "id": "decision-core",
+      "participants": ["priya", "marco"],
+      "privacy_policy": "attributed",
+      "questions": [
+        {
+          "id": "option-ranking",
+          "type": "rank",
+          "text": "Rank the options from most to least preferred.",
+          "options": ["Buildly", "MetricFlow", "Internal build"],
+          "num_selections": 3,
+          "required": true
+        }
+      ],
+      "groups": [{"id": "preferences", "from": "option-ranking", "to": "option-ranking"}],
+      "skip_rules": []
+    }
+  ]
+}
+```
+
+The JSON schemas are packaged with Treffen, returned by `schema show`, used by
+the CLI validator, and published in the documentation. Unknown keys fail
+validation so a misspelled constraint cannot silently disappear.
+
 ## Command surface
 
 ```text
-treffen init <dir> --type decision|retro|status --title "..."
+treffen init <dir> [--input <bundle.json>] [--dry-run]
+                   [--type decision|retro|status --title "..."]
                     [--scheduled-at ISO8601] [--duration-minutes N]
                     [--series ID] [--from <prior-meeting-dir>]
 treffen -C <dir> guide
@@ -488,9 +582,12 @@ treffen -C <dir> status
 treffen -C <dir> validate
 treffen -C <dir> log
 treffen -C <dir> show [project|plan|responses|findings|design|closeout]
+treffen -C <dir> apply --input <bundle.json> [--dry-run]
+treffen schema show meeting-bundle|instrument-bundle
+treffen schema validate <bundle.json>
 
 treffen participant add <id> --name "..." [--role "..."]
-                         [--attendance attending|absent|uncertain]
+                         [--attendance expected|not_expected|unknown]
 treffen participant update <id> [options]
 treffen participant remove <id>
 treffen participant list
@@ -563,6 +660,7 @@ treffen design reopen
 treffen export --audience organizer|participants --format md|html --output <dir>
 
 treffen closeout add-notes <path>
+treffen closeout attendance set <participant-id> attended|absent|unknown
 treffen closeout build
 treffen closeout approve [--revision <hash>]
 treffen closeout show

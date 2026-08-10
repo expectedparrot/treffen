@@ -38,7 +38,7 @@ The agent generates the questions or interview guide from the approved plan. Col
 - **Survey** — a short structured form, designed to take under five minutes. Right for peripheral attendees and simple inputs like rankings and status updates.
 - **AI interview** — a brief adaptive conversation for the people at the center of the question. A good interview doesn't just collect opinions; it helps participants *form* them — "what would change your mind?", "what are you assuming?" — so everyone arrives having actually thought. Transcripts are distilled into the same structured shape as survey answers, so both modes feed one synthesis.
 
-Along the way the agent tracks who has responded, drafts reminders for the organizer to send, and supports collecting from invitees who can't attend — absentee input is a first-class feature, because the missing stakeholder is so often why decisions punt.
+Along the way the agent tracks who has responded, drafts reminders for the organizer to send, and supports collecting from invitees whether or not they are expected to attend. Pre-meeting attendance is only an expectation; actual attendance is recorded afterward. Input from people not expected in the room is a first-class feature, because the missing stakeholder is so often why decisions punt.
 
 Every request tells respondents exactly how their input will be used: attributed, anonymous, or private to the organizer. For anonymous collection (retros especially), the agent checks responses for de-anonymizing detail and generalizes phrasing before anything is shared — anonymity that leaks once is dead forever.
 
@@ -100,4 +100,3 @@ Meeting types are declarative — elicitation seeds, synthesis pattern, attribut
 4. **Close-out inputs** — paste/upload only, or direct import from common recorder formats?
 5. **State** — local files per meeting (inspectable, portable) versus a lightweight store, and exactly what persists between instances of a recurring meeting.
 6. **Anonymity handling** — where the de-anonymization check runs, and whether flagged respondents get a chance to rephrase.
-

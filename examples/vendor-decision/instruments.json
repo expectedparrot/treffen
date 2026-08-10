@@ -1,0 +1,100 @@
+{
+  "schema_version": "treffen.instrument-bundle/1.0",
+  "instruments": [
+    {
+      "id": "decision-core",
+      "participants": ["priya", "marco"],
+      "privacy_policy": "attributed",
+      "questions": [
+        {
+          "id": "option-ranking",
+          "type": "rank",
+          "text": "Rank the three options from most to least preferred.",
+          "purpose": "Measure the complete ordering, including the fallback.",
+          "options": ["Buildly", "MetricFlow", "Internal build"],
+          "num_selections": 3,
+          "required": true
+        },
+        {
+          "id": "criterion-allocation",
+          "type": "budget",
+          "text": "Allocate 100 points according to how much each criterion should matter.",
+          "purpose": "Force an explicit decision-criteria tradeoff.",
+          "options": ["Implementation speed", "Data control", "Year-one cost", "Vendor risk"],
+          "budget_sum": 100,
+          "required": true
+        },
+        {
+          "id": "ranking-confidence",
+          "type": "linear_scale",
+          "text": "How confident are you in that ranking?",
+          "options": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
+          "option_labels": {"0": "Very tentative", "10": "Very confident"},
+          "required": true
+        },
+        {
+          "id": "material-risks",
+          "type": "checkbox_with_other",
+          "text": "Select up to three risks that could materially change your choice.",
+          "options": ["Migration overrun", "Vendor lock-in", "Security or compliance", "Unexpected year-two cost"],
+          "max_selections": 3,
+          "required": false
+        },
+        {
+          "id": "missing-information",
+          "type": "yes_no",
+          "text": "Is critical information missing from the current decision packet?",
+          "required": true
+        },
+        {
+          "id": "information-needed",
+          "type": "free_text",
+          "text": "What missing information would most improve this decision?",
+          "required": true
+        },
+        {
+          "id": "ranking-rationale",
+          "type": "free_text",
+          "text": "You ranked {{ option_ranking.answer }}. What assumption most drives that ordering?",
+          "purpose": "Pipe the respondent's own ranking into a focused explanation.",
+          "required": true
+        }
+      ],
+      "groups": [
+        {"id": "preferences", "from": "option-ranking", "to": "ranking-confidence"},
+        {"id": "uncertainty", "from": "material-risks", "to": "ranking-rationale"}
+      ],
+      "skip_rules": [
+        {"question": "information-needed", "when": "{{ missing_information.answer }} == 'No'"}
+      ]
+    },
+    {
+      "id": "migration-interview",
+      "participants": ["alice", "chen"],
+      "privacy_policy": "attributed",
+      "questions": [
+        {
+          "id": "migration",
+          "type": "interview",
+          "text": "Develop a defensible migration estimate and identify its assumptions.",
+          "purpose": "Test the suspected factual disagreement without losing comparable fields.",
+          "interview_guide": "Elicit a best estimate in weeks; ask for phases, staffing, dependencies, evidence, the largest uncertainty, and what would falsify the estimate. Do not argue for a vendor. Ask a numerical estimate and a confidence category before ending.",
+          "max_turns": 8,
+          "required": true,
+          "humanize": {
+            "interview_mode": "text",
+            "text_interview_config": {
+              "interviewer_name": "Treffen research partner",
+              "checklist_path": "migration-checklist.json",
+              "structured_questions": {"allowed_types": ["numerical", "multiple_choice"]},
+              "end_policy": {
+                "control": "interviewer_gated",
+                "participant_chat_after_complete": "locked"
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

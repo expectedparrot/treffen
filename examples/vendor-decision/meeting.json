@@ -1,0 +1,57 @@
+{
+  "schema_version": "treffen.meeting-bundle/1.0",
+  "project": {
+    "title": "Choose an analytics vendor",
+    "meeting_type": "decision",
+    "scheduled_at": "2026-08-13T14:00:00-04:00",
+    "duration_minutes": 30,
+    "timezone": "America/New_York"
+  },
+  "outcome": {
+    "text": "Choose Buildly, MetricFlow, or an internal build",
+    "decision_owner": "priya"
+  },
+  "participants": [
+    {
+      "id": "priya",
+      "display_name": "Priya Shah",
+      "role": "Decision owner",
+      "attendance_expectation": "expected"
+    },
+    {
+      "id": "alice",
+      "display_name": "Alice Wu",
+      "role": "Engineering lead",
+      "attendance_expectation": "expected"
+    },
+    {
+      "id": "chen",
+      "display_name": "Chen Okafor",
+      "role": "Data lead",
+      "attendance_expectation": "expected"
+    },
+    {
+      "id": "marco",
+      "display_name": "Marco Ruiz",
+      "role": "Finance",
+      "attendance_expectation": "not_expected"
+    }
+  ],
+  "context": [
+    {
+      "id": "history-postponed",
+      "kind": "history",
+      "text": "The team has postponed this decision twice."
+    },
+    {
+      "id": "hypothesis-migration",
+      "kind": "hypothesis",
+      "text": "Alice and Chen may disagree about migration effort."
+    },
+    {
+      "id": "constraint-budget",
+      "kind": "constraint",
+      "text": "Year-one spend cannot exceed $120,000."
+    }
+  ]
+}
