@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Treffen is an Expected Parrot CLI for preparing better meetings before they happen.">
+  <title>Expected Parrot | Better meetings with Treffen</title>
+  <style>
+    :root{--green:#428a5f;--dark:#214d35;--ink:#18201b;--muted:#617068;--paper:#f5f7f5;--panel:#fff;--line:#dce5df;--soft:#edf6f0;--gold:#e3a92b;--code:#17221b;--sidebar:280px;--serif:Georgia,"Times New Roman",serif;--sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;--mono:"SFMono-Regular",Consolas,monospace}
+    *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;color:var(--ink);background:var(--paper);font:16px/1.68 var(--sans)}
+    nav{position:fixed;inset:0 auto 0 0;width:var(--sidebar);overflow:auto;padding:24px 20px 40px;color:#eaf4ed;background:var(--dark)}
+    nav .brand{display:flex;align-items:center;gap:10px;margin-bottom:28px;padding:10px;color:var(--ink);background:#fff;border-radius:9px;text-decoration:none}nav .brand img{width:54px}nav .brand strong{display:block;line-height:1.1}nav .brand small{display:block;margin-top:3px;color:var(--muted);font-size:10px;letter-spacing:.06em;text-transform:uppercase}
+    nav .title{margin:0 8px 24px;font:600 20px/1.25 var(--serif)}nav .part{margin:20px 8px 6px;color:#a8d7b9;font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase}nav>a:not(.brand){display:block;padding:6px 8px;color:#d7eadc;text-decoration:none;border-radius:5px}nav>a:not(.brand):hover{color:#fff;background:#2d6244}
+    main{margin-left:var(--sidebar)}article{max-width:940px;min-height:100vh;margin:auto;padding:52px 56px 100px;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.025)}
+    .hero{padding-bottom:48px;border-bottom:3px solid var(--green)}.hero-art{width:100%;margin:26px 0 30px;border-radius:12px;box-shadow:0 12px 36px rgba(26,52,35,.11)}
+    .eyebrow{color:var(--green);font-size:12px;font-weight:800;letter-spacing:.13em;text-transform:uppercase}h1,h2,h3{font-family:var(--serif);line-height:1.25}h1{margin:12px 0 16px;font-size:clamp(42px,7vw,68px);letter-spacing:-.03em}h2{margin:76px 0 22px;padding:10px 0;color:var(--green);font-size:31px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}h3{margin:35px 0 10px;font-size:22px}.dek{max-width:730px;color:var(--muted);font-size:21px;line-height:1.5}.tagline{margin:24px 0;padding-left:18px;border-left:4px solid var(--gold);font:italic 22px/1.45 var(--serif)}
+    p,ul,ol,pre,.grid,.flow,.callout,table{max-width:790px}a{color:var(--green)}code{padding:.15em .35em;background:#f0f4f1;border-radius:4px;font-family:var(--mono);font-size:.88em}pre{overflow:auto;padding:20px 22px;color:#e5eee8;background:var(--code);border-radius:8px;font:13px/1.55 var(--mono)}pre code{padding:0;color:inherit;background:none}
+    .flow{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:28px 0}.step{position:relative;padding:18px 9px;text-align:center;background:var(--soft);border:1px solid #bad3c2;border-radius:8px;font-size:13px;font-weight:700}.step:not(:last-child)::after{position:absolute;z-index:2;top:50%;right:-11px;color:var(--green);content:"→";transform:translateY(-50%)}
+    .grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.card{padding:20px;background:var(--panel);border:1px solid var(--line);border-radius:9px}.card h3{margin-top:0;color:var(--dark);font-family:var(--sans);font-size:17px}.card p{margin-bottom:0;color:var(--muted)}.callout{margin:25px 0;padding:18px 22px;background:linear-gradient(135deg,#f8fbf9,var(--soft));border-left:4px solid var(--green);border-radius:0 8px 8px 0}
+    table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:12px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}th{color:#fff;background:var(--green)}tbody tr:nth-child(even){background:#f7f9f7}.status{display:inline-block;padding:4px 9px;color:#805c06;background:#fff3ce;border:1px solid #efd587;border-radius:999px;font-size:12px;font-weight:750}
+    footer{margin-top:84px;padding-top:26px;color:var(--muted);border-top:3px solid var(--green);font-size:13px}.footer-brand{display:flex;align-items:center;gap:12px}.footer-brand img{width:58px}
+    @media(max-width:900px){nav{position:static;width:auto}nav>a:not(.brand){display:inline-block}.title,.part{display:block}main{margin:0}article{padding:32px 24px 80px}}@media(max-width:680px){.flow,.grid{grid-template-columns:1fr}.step:not(:last-child)::after{display:none}}
+  </style>
+</head>
+<body>
+<nav aria-label="Contents">
+  <a class="brand" href="https://www.expectedparrot.com/"><img src="assets/expected-parrot-logo.svg" alt="Expected Parrot logo"><span><strong>Expected Parrot</strong><small>Open-source research tools</small></span></a>
+  <div class="title">Better meetings<br>with Treffen</div>
+  <div class="part">Product</div>
+  <a href="#why">Why upstream?</a><a href="#workflow">The workflow</a><a href="#types">Meeting types</a>
+  <div class="part">Design</div>
+  <a href="#evidence">Evidence and privacy</a><a href="#humanize">Expected Parrot</a><a href="#cli">CLI contract</a><a href="#status">Project status</a>
+</nav>
+<main><article>
+  <header class="hero">
+    <div class="eyebrow">Expected Parrot · Meeting preparation</div>
+    <h1>Start at the crux.</h1>
+    <p class="dek">Treffen helps an organizer discover what a meeting needs, collect focused input beforehand, and turn the responses into a meeting designed around what actually requires discussion.</p>
+    <img class="hero-art" src="assets/treffen-package.png" alt="Five parrots preparing a meeting around a table">
+    <p class="tagline">We don't record meetings. We cause better ones.</p>
+    <span class="status">Design and early implementation</span>
+  </header>
+
+  <section id="why">
+    <h2>Why work upstream?</h2>
+    <p>Most meeting software records, transcribes, or summarizes what already happened. Treffen works before the meeting, where the leverage is. Context, assumptions, disagreement, and missing information can often be surfaced asynchronously—leaving synchronous time for judgment, coordination, and decisions.</p>
+    <div class="grid">
+      <div class="card"><h3>Compress consensus</h3><p>What everyone already agrees on becomes a short confirmation or pre-read, not fifteen minutes of airtime.</p></div>
+      <div class="card"><h3>Find the crux</h3><p>Factual disagreements get checked asynchronously. Values disagreements receive the meeting's attention.</p></div>
+      <div class="card"><h3>Equalize voices</h3><p>Private pre-work lets quiet participants and absentees influence the agenda before the loudest voice takes the room.</p></div>
+      <div class="card"><h3>Right-size the meeting</h3><p>A status sync with no exceptions should become a digest. A meeting with one blocker may need ten minutes, not thirty.</p></div>
+    </div>
+  </section>
+
+  <section id="workflow">
+    <h2>The workflow</h2>
+    <div class="flow" aria-label="Treffen workflow"><div class="step">Consult</div><div class="step">Elicit</div><div class="step">Synthesize</div><div class="step">Design</div><div class="step">Close out</div></div>
+    <h3>Consult with the organizer</h3><p>Turn a plain-language description into an explicit outcome, attendee map, hypotheses, privacy policy, and approved elicitation plan. The agent may recommend a shorter slot, a different sequence, or no meeting at all.</p>
+    <h3>Elicit the right input</h3><p>Field a survey that takes under five minutes or an adaptive interview that takes under ten. Different participants can receive different depths, and absentees are first-class contributors.</p>
+    <h3>Synthesize into findings</h3><p>Responses become evidence-backed consensus, factual cruxes, values cruxes, themes, exceptions, and gaps. Counts are recomputed from normalized data rather than trusted from generated prose.</p>
+    <h3>Design the meeting</h3><p>Draft a time-boxed agenda, pre-read, async fix-it messages, and a recommendation to hold, shorten, split, move async, or cancel. The organizer approves everything before participants see it.</p>
+    <h3>Close the loop</h3><p>Afterward, produce a decision record, action items, and a reconciliation of what the pre-work found or missed. Recurring meetings inherit open items and repeated themes.</p>
+  </section>
+
+  <section id="types">
+    <h2>Three launch meeting types</h2>
+    <table><thead><tr><th>Type</th><th>Synthesis pattern</th><th>What changes</th></tr></thead><tbody>
+      <tr><td><strong>Decision</strong></td><td>Map disagreement</td><td>Resolve facts before the meeting; spend synchronous time on the values crux and finish with a recorded decision.</td></tr>
+      <tr><td><strong>Retrospective</strong></td><td>Cluster themes</td><td>Count anonymous themes, revisit earlier actions, and select a small number of experiments.</td></tr>
+      <tr><td><strong>Status sync</strong></td><td>Filter exceptions</td><td>Move on-track work to a digest and meet only for blockers, surprises, and requested decisions.</td></tr>
+    </tbody></table>
+  </section>
+
+  <section id="evidence">
+    <h2>Evidence before prose</h2>
+    <p>Every finding cites the responses that support it and records counterevidence when present. Agendas and pre-reads are projections of reviewed findings, not independent summaries. A late response makes downstream approval stale until the organizer deliberately includes or excludes it.</p>
+    <div class="callout"><strong>Privacy is a data-flow property.</strong> Raw organizer evidence, anonymized findings, and participant-facing exports are separate artifacts. Personal response links and QR codes are bearer credentials and are never printed in normal status output.</div>
+    <p>V1 distinguishes attributed collection, anonymity in shared outputs, and organizer-private input. It does not promise organizer-blind anonymity while the organizer controls the local raw-response store.</p>
+  </section>
+
+  <section id="humanize">
+    <h2>Collection through Expected Parrot</h2>
+    <p>Treffen builds ordinary EDSL surveys and bounded <code>QuestionInterview</code> instruments. Expected Parrot Humanize hosts them, creates general or person-specific links, tracks completion, supports email delivery and targeted reminders, and returns standard EDSL Results packages.</p>
+    <pre><code># A roster can contain names without email.
+ep humanize create --survey survey.ep --agent_list participants.ep \
+  --name "Analytics vendor decision"
+
+# Export private name-to-link assignments and optional personal QR codes.
+ep humanize links &lt;human-survey-uuid&gt; \
+  --output respondent-links.csv \
+  --qr-dir respondent-qr
+
+# Retrieve completed responses as a durable package.
+ep humanize responses &lt;human-survey-uuid&gt; --output responses.ep</code></pre>
+    <p>Email is optional. An organizer can distribute each participant's personal link through Slack, Teams, or direct message and retain individual completion tracking.</p>
+  </section>
+
+  <section id="cli">
+    <h2>An agent-first CLI</h2>
+    <p>Commands are small, resumable, and backed by inspectable local files. JSON is the default interface; <code>--human</code> changes presentation only. A state-aware <code>guide</code> and canonical <code>next</code> action let a calling agent recover the workflow after interruption.</p>
+    <pre><code>python -m pip install -e ".[dev]"
+
+treffen guide
+treffen --human guide</code></pre>
+    <p>Each meeting lives in one portable directory. Expected Parrot owns external collection; Treffen owns meeting state, provenance, synthesis, review gates, and participant-safe exports.</p>
+  </section>
+
+  <section id="status">
+    <h2>Project status</h2>
+    <p>Treffen is open source under the MIT License and currently in design and early implementation. The repository contains the product brief, a detailed v1 specification, a small installable CLI shell, and this documentation site.</p>
+    <div class="grid">
+      <div class="card"><h3>Read the specification</h3><p><a href="https://github.com/expectedparrot/treffen/blob/main/SPEC.md">The proposed command surface, schemas, privacy model, and acceptance scenarios.</a></p></div>
+      <div class="card"><h3>Follow development</h3><p><a href="https://github.com/expectedparrot/treffen">Source, issues, and implementation progress on GitHub.</a></p></div>
+    </div>
+  </section>
+
+  <footer><div class="footer-brand"><img src="assets/expected-parrot-logo.svg" alt=""><span><strong>Treffen</strong><br>An open-source Expected Parrot research tool.</span></div><p>MIT Licensed · © 2026 Expected Parrot, Inc.</p></footer>
+</article></main>
+</body>
+</html>
