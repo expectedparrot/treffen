@@ -124,31 +124,100 @@ Recommendation: collect Marco's budget constraint despite his absence</code></pr
     <div class="checkpoint"><strong>Approve the research design.</strong> The organizer reviews the questions, assignments, disclosure, deadline, and time burden. Deployment remains blocked until the exact plan revision is approved.</div>
     <pre><code>treffen -C vendor-decision plan approve --revision &lt;plan-hash&gt;</code></pre>
 
-    <h3>2. Elicit: create the survey and interviews</h3>
-    <p>The decision template seeds useful questions, but the instrument is editable. Each question records why it exists so the organizer can distinguish a necessary input from generic survey clutter.</p>
+    <h3>2. Elicit: design typed EDSL instruments</h3>
+    <p>The decision template chooses question types for their measurement properties. It does not turn every input into prose. In this meeting, the organizer needs an ordering of options, a forced tradeoff among decision criteria, a confidence measure, bounded risk selection, and comparable factual estimates.</p>
+    <table><thead><tr><th>Research need</th><th>EDSL type</th><th>Why this representation</th></tr></thead><tbody>
+      <tr><td>Current first and second choice</td><td><code>QuestionRank</code></td><td>One coherent ordering; avoids treating three correlated option ratings as independent.</td></tr>
+      <tr><td>Weight decision criteria</td><td><code>QuestionBudget</code></td><td>Forces exactly 100 points across speed, control, cost, and vendor risk.</td></tr>
+      <tr><td>Confidence in current ranking</td><td><code>QuestionLinearScale</code></td><td>A common 0–10 scale with meaningful endpoint labels.</td></tr>
+      <tr><td>Risks that could alter the decision</td><td><code>QuestionCheckBoxWithOther</code></td><td>Known risks remain countable; “other” avoids forcing an incomplete taxonomy.</td></tr>
+      <tr><td>Whether critical information is missing</td><td><code>QuestionYesNo</code> plus branch</td><td>Only respondents who say yes see the follow-up.</td></tr>
+      <tr><td>Migration estimate</td><td><code>QuestionNumerical</code></td><td>Produces a bounded quantity in weeks, not text that must be parsed later.</td></tr>
+      <tr><td>Reasoning and assumptions</td><td>piped free text or <code>QuestionInterview</code></td><td>Refers to the respondent's actual ranking and probes adaptively where depth matters.</td></tr>
+    </tbody></table>
+
+    <h4>Build the short structured survey</h4>
     <pre><code>treffen -C vendor-decision question add decision-core \
-  --id current-lean --type multiple_choice --required \
-  --text "Which option do you currently prefer?" \
-  --purpose "Map current positions before discussion."
+  --id option-ranking --type rank --required --num-selections 3 \
+  --option Buildly --option MetricFlow --option "Internal build" \
+  --text "Rank the three options from most to least preferred." \
+  --purpose "Measure the complete ordering, including the fallback."
 
 treffen -C vendor-decision question add decision-core \
-  --id reasoning --type free_text --required \
-  --text "What is the strongest reason for your current preference?" \
-  --purpose "Identify the criteria driving each position."
+  --id criterion-allocation --type budget --required --budget-sum 100 \
+  --option "Implementation speed" --option "Data control" \
+  --option "Year-one cost" --option "Vendor risk" \
+  --text "Allocate 100 points according to how much each criterion should matter." \
+  --purpose "Force an explicit decision-criteria tradeoff."
 
 treffen -C vendor-decision question add decision-core \
-  --id change-mind --type free_text \
-  --text "What evidence would change your mind?" \
-  --purpose "Expose assumptions and resolvable uncertainty."
+  --id ranking-confidence --type linear_scale --required \
+  --option 0 --option 1 --option 2 --option 3 --option 4 --option 5 \
+  --option 6 --option 7 --option 8 --option 9 --option 10 \
+  --option-label "0=Very tentative" --option-label "10=Very confident" \
+  --text "How confident are you in that ranking?"
 
-treffen -C vendor-decision question add migration-interview \
-  --id migration --type interview --required \
-  --text "Estimate and explain the migration effort." \
-  --purpose "Test the suspected factual disagreement."
+treffen -C vendor-decision question add decision-core \
+  --id material-risks --type checkbox_with_other --max-selections 3 \
+  --option "Migration overrun" --option "Vendor lock-in" \
+  --option "Security or compliance" --option "Unexpected year-two cost" \
+  --text "Select up to three risks that could materially change your choice."
 
+treffen -C vendor-decision question add decision-core \
+  --id missing-information --type yes_no --required \
+  --text "Is critical information missing from the current decision packet?"
+
+treffen -C vendor-decision question add decision-core \
+  --id information-needed --type free_text \
+  --text "What missing information would most improve this decision?"
+
+treffen -C vendor-decision instrument skip add decision-core \
+  --question information-needed \
+  --when "{{ missing_information.answer }} == 'No'"
+
+treffen -C vendor-decision question add decision-core \
+  --id ranking-rationale --type free_text --required \
+  --text "You ranked {{ option_ranking.answer }}. What assumption most drives that ordering?" \
+  --purpose "Pipe the respondent's own ranking into a focused explanation."
+
+treffen -C vendor-decision instrument group add decision-core preferences \
+  --from option-ranking --to ranking-confidence
+treffen -C vendor-decision instrument group add decision-core uncertainty \
+  --from material-risks --to ranking-rationale</code></pre>
+
+    <h4>Build an adaptive but comparable engineering interview</h4>
+    <p>Alice and Chen should not receive a longer static form. Their instrument is one bounded <code>QuestionInterview</code>. The guide tells the interviewer what to probe; a hidden checklist tracks coverage; structured numerical and multiple-choice questions can be asked inside the conversation so synthesis still receives comparable fields.</p>
+    <pre><code>treffen -C vendor-decision question add migration-interview \
+  --id migration --type interview --required --max-turns 8 \
+  --text "Develop a defensible migration estimate and identify its assumptions." \
+  --interview-guide "Elicit a best estimate in weeks; ask for phases, staffing, \
+dependencies, evidence, the largest uncertainty, and what would falsify the estimate. \
+Do not argue for a vendor. Ask a numerical estimate and a confidence category before ending." \
+  --purpose "Test the suspected factual disagreement without losing comparable fields."
+
+treffen -C vendor-decision instrument interview configure migration-interview migration \
+  --mode text --interviewer-name "Treffen research partner" \
+  --checklist migration-checklist.json \
+  --structured-question numerical \
+  --structured-question multiple_choice \
+  --end-policy interviewer_gated \
+  --lock-after-complete</code></pre>
+    <div class="artifact"><strong>The checklist covers:</strong> best estimate, low/high range, migration phases, staffing assumption, dependency assumption, evidence source, largest uncertainty, and disconfirming evidence. It is hidden from the participant but retained with the interview result.</div>
+
+    <h4>Inspect the EDSL objects, not just a prose summary</h4>
+    <pre><code>treffen -C vendor-decision instrument show decision-core --format summary
+treffen -C vendor-decision instrument show decision-core --format python
+treffen -C vendor-decision instrument show migration-interview --format python
 treffen -C vendor-decision instrument preview decision-core
 treffen -C vendor-decision instrument preview migration-interview
 treffen -C vendor-decision collection build</code></pre>
+    <pre class="output"><code>decision-core: 7 questions · 2 groups · 1 skip rule
+Types: rank, budget, linear_scale, checkbox_with_other, yes_no, free_text
+Estimated median completion time: 4m 20s
+
+migration-interview: 1 adaptive interview · maximum 8 turns
+Checklist items: 8 · structured question types: numerical, multiple_choice
+Estimated median completion time: 8m 30s</code></pre>
     <div class="artifact"><strong>Built:</strong> an EDSL <code>Survey</code>, a bounded <code>QuestionInterview</code>, <code>participants.ep</code>, Humanize schemas, disclosure text, and an inspectable deployment manifest under <code>.treffen/collection/</code>.</div>
     <p>The roster needs names and stable participant IDs. Email is optional. A name-only EDSL AgentList still gives every person a tracked private link.</p>
     <pre><code>ep humanize preview --survey \
@@ -228,17 +297,21 @@ treffen -C vendor-decision synthesis ingest syn_01 \
   --results vendor-decision/synthesis-results.ep
 
 treffen -C vendor-decision synthesis list --human</code></pre>
-    <pre class="output"><code>F01  crux_factual  Migration estimate ranges from 2 to 6 weeks.   medium
-F02  consensus     All respondents reject an internal build.      high
-F03  crux_values   Control versus speed drives the vendor split.  medium
-F04  gap           Finance constraint missing: Marco absent.      high</code></pre>
+    <pre class="output"><code>F01  crux_factual  Alice estimates 2 weeks; Chen estimates 6.      medium
+                       Structured estimates differ by 4 weeks.
+F02  consensus     Internal build ranks last for all respondents.  high
+F03  crux_values   Criterion budgets split on speed vs control.    medium
+                       Speed: median 35/100 · Control: median 30/100
+F04  theme          Confidence ranges from 4 to 9 on a 0–10 scale. medium
+F05  gap           Finance constraint missing: Marco absent.       high</code></pre>
     <p>The organizer opens each finding, follows its response references, and approves, edits, or rejects it. Editing changes the claim but preserves the generated predecessor and citations.</p>
     <pre><code>treffen -C vendor-decision synthesis show F01 --human
 treffen -C vendor-decision synthesis review F01 --approve
 treffen -C vendor-decision synthesis review F02 --approve
 treffen -C vendor-decision synthesis edit F03 \
   --claim "The remaining choice is implementation speed versus data control."
-treffen -C vendor-decision synthesis review F04 --approve</code></pre>
+treffen -C vendor-decision synthesis review F04 --approve
+treffen -C vendor-decision synthesis review F05 --approve</code></pre>
 
     <h3>5. Design: make minutes follow disagreement</h3>
     <p>Only reviewed findings feed meeting design. The factual estimate becomes an async fix-it; rejected options and shared context go into the pre-read; the values crux receives most of the agenda.</p>
@@ -284,10 +357,10 @@ Reconciliation: F03 resolved; F01 estimate converged at five to six weeks</code>
 
   <section id="types">
     <h2>Three launch meeting types</h2>
-    <table><thead><tr><th>Type</th><th>Synthesis pattern</th><th>What changes</th></tr></thead><tbody>
-      <tr><td><strong>Decision</strong></td><td>Map disagreement</td><td>Resolve facts before the meeting; spend synchronous time on the values crux and finish with a recorded decision.</td></tr>
-      <tr><td><strong>Retrospective</strong></td><td>Cluster themes</td><td>Count anonymous themes, revisit earlier actions, and select a small number of experiments.</td></tr>
-      <tr><td><strong>Status sync</strong></td><td>Filter exceptions</td><td>Move on-track work to a digest and meet only for blockers, surprises, and requested decisions.</td></tr>
+    <table><thead><tr><th>Type</th><th>Typed instrument shape</th><th>What changes</th></tr></thead><tbody>
+      <tr><td><strong>Decision</strong></td><td>Rank options; budget criteria; scale confidence; collect bounded numerical estimates; interview central experts.</td><td>Resolve facts before the meeting; spend synchronous time on the values crux and finish with a recorded decision.</td></tr>
+      <tr><td><strong>Retrospective</strong></td><td>Matrix-rate prior actions; checkbox/other for experienced issues; top-k themes; branch to incident detail; optional anonymous interview.</td><td>Count anonymous themes, revisit earlier actions, and select a small number of experiments.</td></tr>
+      <tr><td><strong>Status sync</strong></td><td>Matrix status across workstreams; yes/no exception gate; checkbox blocker type; numerical schedule delta; top-k help requests.</td><td>Move on-track work to a digest and meet only for blockers, surprises, and requested decisions.</td></tr>
     </tbody></table>
   </section>
 

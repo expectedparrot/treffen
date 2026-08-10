@@ -509,8 +509,29 @@ treffen plan reopen
 
 treffen question add <instrument-id> --id <id> --text "..." --type <type>
                      [--purpose "..."] [--required]
+                     [--option <value>...] [--item <value>...]
+                     [--min-value N] [--max-value N]
+                     [--min-selections N] [--max-selections N]
+                     [--num-selections N] [--budget-sum N]
+                     [--option-label <value=label>...]
+                     [--interview-guide "..."] [--max-turns N]
 treffen question update <instrument-id> <question-id> [options]
 treffen question remove <instrument-id> <question-id>
+treffen instrument rule add <instrument-id> --after <question-id>
+                             --when <expression> --goto <question-id|end>
+treffen instrument skip add <instrument-id> --question <question-id>
+                             --when <expression>
+treffen instrument followups add <instrument-id> --from <question-id>
+                                  --template <question-id>
+treffen instrument group add <instrument-id> <group-id> --from <id> --to <id>
+treffen instrument interview configure <instrument-id> <question-id>
+                                        [--mode text|voice|both]
+                                        [--interviewer-name "..."]
+                                        [--checklist <json>]
+                                        [--structured-question <type>...]
+                                        [--end-policy respondent|interviewer_gated]
+                                        [--lock-after-complete]
+treffen instrument show <instrument-id> [--format summary|json|python]
 treffen instrument preview <instrument-id>
 
 treffen collection build [--instrument <id>]
@@ -622,6 +643,29 @@ EDSL `QuestionInterview(question_text, interview_guide, max_turns)`. Humanize
 supports adaptive text and voice interview presentation and returns the
 conversation as the question answer in the Results package. `treffen` retains
 that transcript and performs its own subsequent structured normalization.
+
+Treffen must preserve EDSL's typed instrument capabilities rather than reducing
+all elicitation to multiple choice and free text. Meeting-type templates may use
+Humanize-supported `yes_no`, `multiple_choice_with_other`, `checkbox_with_other`,
+`top_k`, `rank`, `numerical`, `linear_scale`, `likert_five`, `budget`, `matrix`,
+`list`, `file_upload`, `compute`, and `interview` questions. The instrument model
+also preserves EDSL question groups, answer piping, option piping, skip/stop/jump
+rules, and generated per-option follow-ups. Type-specific constraints—numeric
+bounds, rank length, selection limits, budget sum, matrix rows and columns, and
+scale endpoint labels—are durable parts of the question definition.
+
+The meeting template chooses types for their measurement properties:
+
+- use `rank` for an ordering, not repeated independent ratings;
+- use `budget` to force allocation across competing criteria;
+- use `numerical` for factual estimates that can be compared as quantities;
+- use `linear_scale` for confidence or readiness with labeled endpoints;
+- use `checkbox_with_other` or `top_k` for bounded risk and blocker selection;
+- use `matrix` only when common response options across rows reduce burden;
+- use piping to make a follow-up refer to the respondent's prior answer;
+- use branching to avoid asking irrelevant questions; and
+- use `QuestionInterview` when the respondent should be probed adaptively, with
+  a checklist and structured questions when comparable fields are still needed.
 
 The supported Humanize CLI boundary includes `preview`, `create`, `status`,
 `respondents`, `responses`, `agent-list`, `deliveries`, and `schedules`. Email
