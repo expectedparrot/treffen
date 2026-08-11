@@ -14,7 +14,7 @@
     main{margin-left:var(--sidebar)}article{max-width:940px;min-height:100vh;margin:auto;padding:52px 56px 100px;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.025)}
     .hero{padding-bottom:48px;border-bottom:3px solid var(--green)}.hero-art{width:100%;margin:26px 0 30px;border-radius:12px;box-shadow:0 12px 36px rgba(26,52,35,.11)}
     .eyebrow{color:var(--green);font-size:12px;font-weight:800;letter-spacing:.13em;text-transform:uppercase}h1,h2,h3{font-family:var(--serif);line-height:1.25}h1{margin:12px 0 16px;font-size:clamp(42px,7vw,68px);letter-spacing:-.03em}h2{margin:76px 0 22px;padding:10px 0;color:var(--green);font-size:31px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}h3{margin:35px 0 10px;font-size:22px}.dek{max-width:730px;color:var(--muted);font-size:21px;line-height:1.5}.tagline{margin:24px 0;padding-left:18px;border-left:4px solid var(--gold);font:italic 22px/1.45 var(--serif)}
-    p,ul,ol,pre,.grid,.flow,.callout,.checkpoint,.artifact,table{max-width:790px}a{color:var(--green)}code{padding:.15em .35em;background:#f0f4f1;border-radius:4px;font-family:var(--mono);font-size:.88em}pre{overflow:auto;padding:20px 22px;color:#e5eee8;background:var(--code);border-radius:8px;font:13px/1.55 var(--mono)}pre code{padding:0;color:inherit;background:none}pre.output{margin-top:-18px;color:#d8e6dc;background:#26372c;border-radius:0 0 8px 8px}pre.output::before{display:block;margin-bottom:8px;color:#9fc5ac;font:700 10px var(--sans);letter-spacing:.12em;text-transform:uppercase;content:"Selected output"}
+    p,ul,ol,pre,.grid,.flow,.callout,.checkpoint,.artifact,table,details{max-width:790px}a{color:var(--green)}code{padding:.15em .35em;background:#f0f4f1;border-radius:4px;font-family:var(--mono);font-size:.88em}pre{position:relative;overflow:auto;padding:20px 22px;color:#e5eee8;background:var(--code);border-radius:8px;font:13px/1.55 var(--mono)}pre code{padding:0;color:inherit;background:none}.command .prompt{color:#86c99e}.command .program{color:#f3d37a;font-weight:700}.command .subcommand{color:#9ed7f5}.command .option{color:#d9a7ee}.command .value{color:#f2ede0}.command .comment{color:#8fa097;font-style:italic}details.output{margin:-10px 0 28px}details.output summary{color:var(--green);font-size:13px;font-weight:700;cursor:pointer}details.output[open] summary{margin-bottom:8px}details.output pre{margin:0;color:#d8e6dc;background:#26372c;white-space:pre-wrap}
     .flow{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:28px 0}.step{position:relative;padding:18px 9px;text-align:center;background:var(--soft);border:1px solid #bad3c2;border-radius:8px;font-size:13px;font-weight:700}.step:not(:last-child)::after{position:absolute;z-index:2;top:50%;right:-11px;color:var(--green);content:"→";transform:translateY(-50%)}
     .grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.card{padding:20px;background:var(--panel);border:1px solid var(--line);border-radius:9px}.card h3{margin-top:0;color:var(--dark);font-family:var(--sans);font-size:17px}.card p{margin-bottom:0;color:var(--muted)}.callout,.checkpoint{margin:25px 0;padding:18px 22px;background:linear-gradient(135deg,#f8fbf9,var(--soft));border-left:4px solid var(--green);border-radius:0 8px 8px 0}.checkpoint{background:#fff8e5;border-color:var(--gold)}.checkpoint::before{display:block;margin-bottom:5px;color:#8a650d;font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;content:"Organizer checkpoint"}.artifact{margin:18px 0;padding:15px 18px;color:#405049;background:#f7f9f7;border:1px dashed #a9bcb0;border-radius:7px;font-size:14px}.artifact strong{color:var(--dark)}.walkthrough h3{margin-top:50px}.walkthrough h4{margin:26px 0 8px;color:var(--dark);font-size:15px;text-transform:uppercase;letter-spacing:.06em}
     table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:12px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}th{color:#fff;background:var(--green)}tbody tr:nth-child(even){background:#f7f9f7}.status{display:inline-block;padding:4px 9px;color:#805c06;background:#fff3ce;border:1px solid #efd587;border-radius:999px;font-size:12px;font-weight:750}
@@ -26,8 +26,8 @@
 <nav aria-label="Contents">
   <a class="brand" href="https://www.expectedparrot.com/"><img src="assets/expected-parrot-logo.svg" alt="Expected Parrot logo"><span><strong>Expected Parrot</strong><small>Open-source research tools</small></span></a>
   <div class="title">Better meetings<br>with Treffen</div>
-  <div class="part">Product</div>
-  <a href="#why">Why upstream?</a><a href="#workflow">The workflow</a><a href="#tutorial">Worked CLI tutorial</a><a href="#types">Meeting types</a>
+  <div class="part">Orientation</div>
+  <a href="#why">What Treffen does</a><a href="#workflow">The workflow</a><a href="#tutorial">Worked CLI tutorial</a><a href="#types">Meeting types</a>
   <div class="part">Design</div>
   <a href="#evidence">Evidence and privacy</a><a href="#humanize">Expected Parrot</a><a href="#cli">CLI contract</a><a href="#status">Project status</a>
 </nav>
@@ -37,19 +37,14 @@
     <h1>Start at the crux.</h1>
     <p class="dek">Treffen helps an organizer discover what a meeting needs, collect focused input beforehand, and turn the responses into a meeting designed around what actually requires discussion.</p>
     <img class="hero-art" src="assets/treffen-package.png" alt="Five parrots preparing a meeting around a table">
-    <p class="tagline">We don't record meetings. We cause better ones.</p>
+    <p class="tagline">This tutorial follows one meeting from the organizer's first description through participant pre-work and a focused agenda.</p>
     <span class="status">Design and early implementation</span>
   </header>
 
   <section id="why">
-    <h2>Why work upstream?</h2>
-    <p>Most meeting software records, transcribes, or summarizes what already happened. Treffen works before the meeting, where the leverage is. Context, assumptions, disagreement, and missing information can often be surfaced asynchronously—leaving synchronous time for judgment, coordination, and decisions.</p>
-    <div class="grid">
-      <div class="card"><h3>Compress consensus</h3><p>What everyone already agrees on becomes a short confirmation or pre-read, not fifteen minutes of airtime.</p></div>
-      <div class="card"><h3>Find the crux</h3><p>Factual disagreements get checked asynchronously. Values disagreements receive the meeting's attention.</p></div>
-      <div class="card"><h3>Equalize voices</h3><p>Private pre-work lets quiet participants and people not expected to attend influence the agenda before the loudest voice takes the room.</p></div>
-      <div class="card"><h3>Right-size the meeting</h3><p>A status sync with no exceptions should become a digest. A meeting with one blocker may need ten minutes, not thirty.</p></div>
-    </div>
+    <h2>What Treffen does</h2>
+    <p>Treffen works before a meeting. The organizer describes the meeting's purpose and what they need to learn from participants. Treffen helps turn that description into a short EDSL survey or adaptive interview, collects the responses through Expected Parrot, and organizes the evidence into a pre-read, agenda, and briefing that an organizer or meeting agent can use.</p>
+    <p>The process can reveal shared context, missing facts, different priorities, blockers, and questions that still require live discussion. The organizer reviews the survey before it is sent and reviews the generated findings before they become participant-facing material.</p>
   </section>
 
   <section id="workflow">
@@ -63,104 +58,61 @@
   </section>
 
   <section id="tutorial" class="walkthrough">
-    <h2>A complete CLI walkthrough</h2>
-    <p>This example starts with a vague request—“we need to choose an analytics vendor Thursday”—and ends with a focused agenda and decision record. It shows the intended v1 command contract and artifact flow. Treffen is still being implemented, so commands beyond <code>guide</code> and <code>version</code> document the target interface rather than the current release.</p>
+    <h2>From an idea to a prepared meeting</h2>
+    <p>This walkthrough follows an organizer who says, “We need to choose an analytics vendor Thursday.” There is no JSON file to understand first. The organizer explains the meeting in ordinary language, and Treffen records just enough structure to design useful pre-work.</p>
+    <div class="callout"><strong>Current status.</strong> This page teaches the intended v1 flow. Treffen is still in early implementation, so commands beyond <code>guide</code> and <code>version</code> show the interface being built.</div>
 
-    <h3>0. Initialize atomically from JSON</h3>
-    <p>The calling agent runs <code>guide</code> and <code>next</code> throughout the project. For initial setup it can write one validated domain bundle instead of making a tool call per field. The small commands remain available for consultation and later edits; both paths produce the same semantic events.</p>
-    <pre><code>treffen guide
-treffen schema validate examples/vendor-decision/meeting.json
-treffen init vendor-decision \
-  --input examples/vendor-decision/meeting.json \
-  --dry-run
-treffen init vendor-decision \
-  --input examples/vendor-decision/meeting.json
+    <h3>1. Start a meeting workspace</h3>
+    <p>Create a directory for the meeting. The title and date provide orientation without requiring a formal meeting charter.</p>
+    <pre class="command"><code><span class="prompt">$</span> <span class="program">treffen</span> <span class="subcommand">init</span> <span class="value">vendor-decision</span> \
+  <span class="option">--title</span> <span class="value">"Analytics vendor discussion"</span> \
+  <span class="option">--scheduled-at</span> <span class="value">"2026-08-13T14:00:00-04:00"</span></code></pre>
+    <details class="output" open><summary>Command output</summary><pre><code>Created meeting workspace: vendor-decision
+Title: Analytics vendor discussion
+Scheduled: Thursday, August 13 at 2:00 PM
+Next: explain what this meeting is for.</code></pre></details>
+    <p>The directory is the durable home for the meeting. Treffen keeps its internal history under <code>.treffen/</code> and places deliberate exports elsewhere.</p>
 
-treffen -C vendor-decision next</code></pre>
-    <pre class="output"><code>{
-  "schema_version": "1.0",
-  "command": "treffen init vendor-decision --input meeting.json",
-  "status": "ok",
-  "data": {
-    "project_id": "vendor-decision",
-    "events_appended": 9,
-    "entities": {"outcomes": 1, "participants": 4, "context": 3},
-    "attendance": {"expected": 3, "not_expected": 1, "unknown": 0}
-  },
-  "artifacts": [{"path": "vendor-decision/.treffen/project.json"}],
-  "warnings": [],
-  "errors": [],
-  "next_steps": [{"command": "treffen -C vendor-decision next"}]
-}
+    <h3>2. Explain the purpose and information need</h3>
+    <p>The organizer does not need a formal decision charter. A useful description of the purpose and the information needed from participants is enough.</p>
+    <pre class="command"><code><span class="prompt">$</span> <span class="program">treffen</span> <span class="option">-C</span> <span class="value">vendor-decision</span> <span class="subcommand">outcome set</span> \
+  <span class="option">--text</span> <span class="value">"We need to choose between Buildly and MetricFlow. Before Thursday I need to know what each person prefers, what tradeoffs drive that preference, and whether the migration estimates actually differ."</span></code></pre>
+    <details class="output" open><summary>Command output</summary><pre><code>Purpose recorded.
+Information needed:
+  • current preference and fallback
+  • importance of speed, control, cost, and vendor risk
+  • migration estimate and assumptions
+Next: add useful context and participants.</code></pre></details>
+    <p>Treffen—or the coding agent driving it—can clarify this statement conversationally. The aim is to understand what participant input would improve the meeting, not to demand ceremonial fields such as a named decision owner.</p>
 
-{
-  "phase": "consult",
-  "action": {"kind": "review", "command": "treffen -C vendor-decision plan propose"},
-  "reason": "The meeting outcome, roster, and initial hypotheses are defined."
-}</code></pre>
-    <div class="artifact"><strong>Created:</strong> <code>vendor-decision/.treffen/project.json</code> and the first immutable project event.</div>
+    <p>Add facts or suspicions only when they will help shape the questions. Each command records one idea and can be corrected independently.</p>
+    <pre class="command"><code><span class="prompt">$</span> <span class="program">treffen</span> <span class="option">-C</span> <span class="value">vendor-decision</span> <span class="subcommand">context add</span> <span class="option">--kind</span> <span class="value">history</span> \
+  <span class="option">--text</span> <span class="value">"The team has postponed this choice twice."</span></code></pre>
+    <details class="output"><summary>Show command output</summary><pre><code>Added context C01 · history
+The team has postponed this choice twice.</code></pre></details>
 
-    <h3>1. Consult: define what the meeting must accomplish</h3>
-    <p>The agent asks the organizer what “success” means, why the decision has been delayed, who owns it, which facts are known, and where disagreement is suspected. The bundle captured the first pass.</p>
-    <h4>Equivalent granular setup</h4>
-    <p>The commands below are the inspectable alternative to <code>init --input</code>; do not run both. After either path, the same commands remain useful for precise updates and corrections.</p>
-    <pre><code>treffen -C vendor-decision outcome set \
-  --text "Choose Buildly, MetricFlow, or an internal build" \
-  --decision-owner priya
+    <pre class="command"><code><span class="prompt">$</span> <span class="program">treffen</span> <span class="option">-C</span> <span class="value">vendor-decision</span> <span class="subcommand">context add</span> <span class="option">--kind</span> <span class="value">hypothesis</span> \
+  <span class="option">--text</span> <span class="value">"Alice and Chen may disagree about migration effort."</span></code></pre>
+    <details class="output"><summary>Show command output</summary><pre><code>Added context C02 · hypothesis
+Alice and Chen may disagree about migration effort.</code></pre></details>
 
-treffen -C vendor-decision context add --kind history \
-  --text "The team has postponed this decision twice."
-
-treffen -C vendor-decision context add --kind hypothesis \
-  --text "Alice and Chen may disagree about migration effort."
-
-treffen -C vendor-decision context add --kind constraint \
-  --text "Year-one spend cannot exceed $120,000."
-
-treffen -C vendor-decision participant add priya \
-  --name "Priya Shah" --role "Decision owner" --attendance expected
-treffen -C vendor-decision participant add alice \
-  --name "Alice Wu" --role "Engineering lead" --attendance expected
-treffen -C vendor-decision participant add chen \
-  --name "Chen Okafor" --role "Data lead" --attendance expected
-treffen -C vendor-decision participant add marco \
-  --name "Marco Ruiz" --role "Finance" --attendance not_expected</code></pre>
-    <pre class="output"><code>{
-  "status": "ok",
-  "data": {
-    "changed": ["outcome", "context", "participants"],
-    "attendance_expectations": {
-      "priya": "expected", "alice": "expected",
-      "chen": "expected", "marco": "not_expected"
-    }
-  },
-  "next_steps": [{"command": "treffen -C vendor-decision plan propose"}]
-}</code></pre>
+    <h3>3. Add the people whose input matters</h3>
+    <p>A participant needs a stable ID and a name. Role and expected attendance are useful context, but email is optional. Add people even when they may not attend if their information should shape the meeting.</p>
+    <pre class="command"><code><span class="prompt">$</span> <span class="program">treffen</span> <span class="option">-C</span> <span class="value">vendor-decision</span> <span class="subcommand">participant add</span> <span class="value">alice</span> \
+  <span class="option">--name</span> <span class="value">"Alice Wu"</span> <span class="option">--role</span> <span class="value">"Engineering lead"</span> <span class="option">--attendance</span> <span class="value">expected</span></code></pre>
+    <details class="output"><summary>Show command output</summary><pre><code>Added Alice Wu (alice)
+Role: Engineering lead
+Attendance before the meeting: expected</code></pre></details>
+    <p>Repeat this for Priya, Chen, and Marco. Marco is marked <code>not_expected</code>, but his finance constraints are still worth collecting.</p>
     <div class="callout"><strong>Expected is not actual.</strong> These values guide outreach and agenda design; they do not claim who attended. Actual attendance remains <code>unknown</code> until close-out. Even someone marked <code>not_expected</code> may appear, and an expected attendee may not.</div>
-    <p>Because Marco is not expected, the agent recommends collecting his budget constraints anyway. It proposes deeper interviews for the two people closest to migration and a short survey for everyone else.</p>
-    <pre><code>treffen -C vendor-decision plan propose
-treffen -C vendor-decision plan set-mode alice interview
-treffen -C vendor-decision plan set-mode chen interview
-treffen -C vendor-decision plan set-mode priya survey
-treffen -C vendor-decision plan set-mode marco survey
-treffen -C vendor-decision plan set-privacy decision-core attributed
-treffen -C vendor-decision plan set-deadline "2026-08-12T12:00:00-04:00"
-treffen -C vendor-decision show plan --human</code></pre>
-    <pre class="output"><code>Outcome: Choose one of three paths
-Hypothesis to test: migration estimates differ
-Interviews: Alice, Chen (target: under 10 minutes)
-Survey: Priya, Marco (target: under 5 minutes)
-Use: attributed in organizer and participant materials
-Recommendation: collect Marco's budget constraint despite his absence</code></pre>
-    <div class="checkpoint"><strong>Approve the research design.</strong> The organizer reviews the questions, assignments, disclosure, deadline, and time burden. Deployment remains blocked until the exact plan revision is approved.</div>
-    <pre><code>treffen -C vendor-decision plan approve --revision &lt;plan-hash&gt;</code></pre>
-    <pre class="output"><code>{
-  "status": "ok",
-  "data": {"plan_revision": "sha256:91c…", "approved": true},
-  "next_steps": [{"command": "treffen -C vendor-decision apply --input instruments.json"}]
-}</code></pre>
-
-    <h3>2. Elicit: design typed EDSL instruments</h3>
+    <p>Treffen can now propose a light-touch collection plan from the purpose, information needs, context, and roster.</p>
+    <pre class="command"><code><span class="prompt">$</span> <span class="program">treffen</span> <span class="option">-C</span> <span class="value">vendor-decision</span> <span class="subcommand">plan propose</span></code></pre>
+    <details class="output" open><summary>Command output</summary><pre><code>Proposed pre-work:
+  • a survey under five minutes for all four participants
+  • an adaptive follow-up for Alice and Chen on migration estimates
+  • collect Marco's finance perspective even though he is not expected to attend
+Next: design and review the questions.</code></pre></details>
+    <h3>4. Turn the information need into a survey</h3>
     <p>The decision template chooses question types for their measurement properties. It does not turn every input into prose. In this meeting, the organizer needs an ordering of options, a forced tradeoff among decision criteria, a confidence measure, bounded risk selection, and comparable factual estimates.</p>
     <table><thead><tr><th>Research need</th><th>EDSL type</th><th>Why this representation</th></tr></thead><tbody>
       <tr><td>Current first and second choice</td><td><code>QuestionRank</code></td><td>One coherent ordering; avoids treating three correlated option ratings as independent.</td></tr>
@@ -172,87 +124,51 @@ Recommendation: collect Marco's budget constraint despite his absence</code></pr
       <tr><td>Reasoning and assumptions</td><td>piped free text or <code>QuestionInterview</code></td><td>Refers to the respondent's actual ranking and probes adaptively where depth matters.</td></tr>
     </tbody></table>
 
-    <h4>Fast path: apply the complete instrument bundle</h4>
-    <p>The checked-in example contains both instruments, their assignments, typed constraints, groups, skip rules, piping, and interview configuration. Relative assets such as the checklist resolve against the bundle's directory. Inspect the exact <a href="https://github.com/expectedparrot/treffen/blob/main/examples/vendor-decision/meeting.json">meeting bundle</a>, <a href="https://github.com/expectedparrot/treffen/blob/main/examples/vendor-decision/instruments.json">instrument bundle</a>, and published <a href="schemas/instrument-bundle.schema.json">JSON Schema</a>.</p>
-    <pre><code>treffen schema validate examples/vendor-decision/instruments.json
-treffen -C vendor-decision apply \
-  --input examples/vendor-decision/instruments.json \
-  --dry-run
-treffen -C vendor-decision apply \
-  --input examples/vendor-decision/instruments.json</code></pre>
-    <pre class="output"><code>{
-  "schema_version": "1.0",
-  "command": "treffen apply --input instruments.json",
-  "status": "ok",
-  "data": {
-    "events_appended": 18,
-    "instruments": [
-      {"id": "decision-core", "questions": 7, "groups": 2, "skip_rules": 1},
-      {"id": "migration-interview", "questions": 1, "max_turns": 8}
-    ],
-    "equivalent_commands": [
-      "treffen question add decision-core --id option-ranking --type rank ...",
-      "treffen question add decision-core --id criterion-allocation --type budget ...",
-      "… 16 more"
-    ]
-  },
-  "artifacts": [],
-  "warnings": [],
-  "errors": [],
-  "next_steps": [{"command": "treffen instrument preview decision-core"}]
-}</code></pre>
-
-    <h4>Granular alternative: build the short structured survey</h4>
-    <p>The following small commands are equivalent to the survey portion of the bundle. They are also the interface for adding or revising one question during organizer consultation.</p>
-    <pre><code>treffen -C vendor-decision question add decision-core \
+    <p>The table is a design menu, not a checklist. This meeting only needs questions that answer the organizer's stated information need. We will build the short structured survey one question at a time so each design choice is visible.</p>
+    <h4>Ask for an ordering</h4>
+    <p>A ranking captures both the respondent's preferred vendor and fallback in one coherent answer.</p>
+    <pre class="command"><code><span class="prompt">$</span> <span class="program">treffen</span> <span class="option">-C</span> <span class="value">vendor-decision</span> <span class="subcommand">question add</span> <span class="value">decision-core</span> \
   --id option-ranking --type rank --required --num-selections 3 \
   --option Buildly --option MetricFlow --option "Internal build" \
   --text "Rank the three options from most to least preferred." \
-  --purpose "Measure the complete ordering, including the fallback."
+  --purpose "Measure the complete ordering, including the fallback."</code></pre>
+    <details class="output"><summary>Show command output</summary><pre><code>Added question option-ranking to decision-core
+Type: rank · required · ranks all 3 options</code></pre></details>
 
-treffen -C vendor-decision question add decision-core \
+    <h4>Make tradeoffs explicit</h4>
+    <p>A budget question forces the four criteria to sum to 100. Unlike four independent ratings, it reveals what a participant is willing to give up.</p>
+    <pre class="command"><code><span class="prompt">$</span> <span class="program">treffen</span> <span class="option">-C</span> <span class="value">vendor-decision</span> <span class="subcommand">question add</span> <span class="value">decision-core</span> \
   --id criterion-allocation --type budget --required --budget-sum 100 \
   --option "Implementation speed" --option "Data control" \
   --option "Year-one cost" --option "Vendor risk" \
   --text "Allocate 100 points according to how much each criterion should matter." \
-  --purpose "Force an explicit decision-criteria tradeoff."
+  --purpose "Force an explicit decision-criteria tradeoff."</code></pre>
+    <details class="output"><summary>Show command output</summary><pre><code>Added question criterion-allocation to decision-core
+Type: budget · required · total must equal 100</code></pre></details>
 
-treffen -C vendor-decision question add decision-core \
+    <h4>Measure confidence</h4>
+    <p>A labeled scale distinguishes a firm preference from a tentative one.</p>
+    <pre class="command"><code><span class="prompt">$</span> <span class="program">treffen</span> <span class="option">-C</span> <span class="value">vendor-decision</span> <span class="subcommand">question add</span> <span class="value">decision-core</span> \
   --id ranking-confidence --type linear_scale --required \
   --option 0 --option 1 --option 2 --option 3 --option 4 --option 5 \
   --option 6 --option 7 --option 8 --option 9 --option 10 \
   --option-label "0=Very tentative" --option-label "10=Very confident" \
-  --text "How confident are you in that ranking?"
+  --text "How confident are you in that ranking?"</code></pre>
 
-treffen -C vendor-decision question add decision-core \
-  --id material-risks --type checkbox_with_other --max-selections 3 \
-  --option "Migration overrun" --option "Vendor lock-in" \
-  --option "Security or compliance" --option "Unexpected year-two cost" \
-  --text "Select up to three risks that could materially change your choice."
-
-treffen -C vendor-decision question add decision-core \
+    <h4>Ask follow-ups only when relevant</h4>
+    <p>A yes/no gate followed by a skip rule avoids making everyone answer an irrelevant free-text question.</p>
+    <pre class="command"><code><span class="prompt">$</span> <span class="program">treffen</span> <span class="option">-C</span> <span class="value">vendor-decision</span> <span class="subcommand">question add</span> <span class="value">decision-core</span> \
   --id missing-information --type yes_no --required \
-  --text "Is critical information missing from the current decision packet?"
-
-treffen -C vendor-decision question add decision-core \
+  --text "Is critical information missing from the current decision packet?"</code></pre>
+    <pre class="command"><code><span class="prompt">$</span> <span class="program">treffen</span> <span class="option">-C</span> <span class="value">vendor-decision</span> <span class="subcommand">question add</span> <span class="value">decision-core</span> \
   --id information-needed --type free_text \
-  --text "What missing information would most improve this decision?"
-
-treffen -C vendor-decision instrument skip add decision-core \
+  --text "What missing information would most improve this discussion?"</code></pre>
+    <pre class="command"><code><span class="prompt">$</span> <span class="program">treffen</span> <span class="option">-C</span> <span class="value">vendor-decision</span> <span class="subcommand">instrument skip add</span> <span class="value">decision-core</span> \
   --question information-needed \
-  --when "{{ missing_information.answer }} == 'No'"
+  --when "{{ missing_information.answer }} == 'No'"</code></pre>
+    <p>Treffen also supports checkbox-with-other, top-k, numerical, matrix, file-upload, answer piping, and grouped questions. Use them when they fit the information need—not merely because they are available.</p>
 
-treffen -C vendor-decision question add decision-core \
-  --id ranking-rationale --type free_text --required \
-  --text "You ranked {{ option_ranking.answer }}. What assumption most drives that ordering?" \
-  --purpose "Pipe the respondent's own ranking into a focused explanation."
-
-treffen -C vendor-decision instrument group add decision-core preferences \
-  --from option-ranking --to ranking-confidence
-treffen -C vendor-decision instrument group add decision-core uncertainty \
-  --from material-risks --to ranking-rationale</code></pre>
-
-    <h4>Granular alternative: build the adaptive engineering interview</h4>
+    <h4>Use an adaptive interview when a fixed survey is too shallow</h4>
     <p>Alice and Chen should not receive a longer static form. Their instrument is one bounded <code>QuestionInterview</code>. The guide tells the interviewer what to probe; a hidden checklist tracks coverage; structured numerical and multiple-choice questions can be asked inside the conversation so synthesis still receives comparable fields.</p>
     <pre><code>treffen -C vendor-decision question add migration-interview \
   --id migration --type interview --required --max-turns 8 \
@@ -260,9 +176,9 @@ treffen -C vendor-decision instrument group add decision-core uncertainty \
   --interview-guide "Elicit a best estimate in weeks; ask for phases, staffing, \
 dependencies, evidence, the largest uncertainty, and what would falsify the estimate. \
 Do not argue for a vendor. Ask a numerical estimate and a confidence category before ending." \
-  --purpose "Test the suspected factual disagreement without losing comparable fields."
-
-treffen -C vendor-decision instrument interview configure migration-interview migration \
+  --purpose "Test the suspected factual disagreement without losing comparable fields."</code></pre>
+    <p>Then configure how Humanize conducts and ends the interview.</p>
+    <pre><code>treffen -C vendor-decision instrument interview configure migration-interview migration \
   --mode text --interviewer-name "Treffen research partner" \
   --checklist migration-checklist.json \
   --structured-question numerical \
@@ -271,27 +187,26 @@ treffen -C vendor-decision instrument interview configure migration-interview mi
   --lock-after-complete</code></pre>
     <div class="artifact"><strong>The checklist covers:</strong> best estimate, low/high range, migration phases, staffing assumption, dependency assumption, evidence source, largest uncertainty, and disconfirming evidence. It is hidden from the participant but retained with the interview result.</div>
 
-    <h4>Inspect the EDSL objects, not just a prose summary</h4>
-    <pre><code>treffen -C vendor-decision instrument show decision-core --format summary
-treffen -C vendor-decision instrument show decision-core --format python
-treffen -C vendor-decision instrument show migration-interview --format python
-treffen -C vendor-decision instrument preview decision-core
-treffen -C vendor-decision instrument preview migration-interview
-treffen -C vendor-decision collection build</code></pre>
-    <pre class="output"><code>decision-core: 7 questions · 2 groups · 1 skip rule
-Types: rank, budget, linear_scale, checkbox_with_other, yes_no, free_text
-Estimated median completion time: 4m 20s
+    <h3>5. Review and send the pre-work</h3>
+    <p>First inspect a concise survey summary. This checks the question count, types, branching, and expected burden.</p>
+    <pre class="command"><code><span class="prompt">$</span> <span class="program">treffen</span> <span class="option">-C</span> <span class="value">vendor-decision</span> <span class="subcommand">instrument show</span> <span class="value">decision-core</span> <span class="option">--format</span> <span class="value">summary</span></code></pre>
+    <pre class="output"><code>decision-core: 5 questions · 1 skip rule
+Types: rank, budget, linear_scale, yes_no, free_text
+Estimated median completion time: 3m 40s
 
 migration-interview: 1 adaptive interview · maximum 8 turns
 Checklist items: 8 · structured question types: numerical, multiple_choice
 Estimated median completion time: 8m 30s</code></pre>
-    <pre class="output"><code>{
+    <p>Next, preview the participant experience and build the EDSL artifacts. The preview is the point to revise confusing wording or remove unnecessary questions.</p>
+    <pre class="command"><code><span class="prompt">$</span> <span class="program">treffen</span> <span class="option">-C</span> <span class="value">vendor-decision</span> <span class="subcommand">instrument preview</span> <span class="value">decision-core</span></code></pre>
+    <pre class="command"><code><span class="prompt">$</span> <span class="program">treffen</span> <span class="option">-C</span> <span class="value">vendor-decision</span> <span class="subcommand">collection build</span></code></pre>
+    <details class="output"><summary>Show build output</summary><pre><code>{
   "status": "ok",
   "data": {
     "build_id": "col_01",
     "plan_revision": "sha256:91c…",
     "deployments": [
-      {"instrument": "decision-core", "participants": 2, "questions": 7},
+      {"instrument": "decision-core", "participants": 4, "questions": 5},
       {"instrument": "migration-interview", "participants": 2, "questions": 1}
     ]
   },
@@ -301,53 +216,43 @@ Estimated median completion time: 8m 30s</code></pre>
     {"path": ".treffen/collection/manifest.json", "type": "manifest"}
   ],
   "next_steps": [{"kind": "organizer_approval", "action": "deploy"}]
-}</code></pre>
+}</code></pre></details>
     <div class="artifact"><strong>Built:</strong> an EDSL <code>Survey</code>, a bounded <code>QuestionInterview</code>, <code>participants.ep</code>, Humanize schemas, disclosure text, and an inspectable deployment manifest under <code>.treffen/collection/</code>.</div>
     <p>The roster needs names and stable participant IDs. Email is optional. A name-only EDSL AgentList still gives every person a tracked private link.</p>
-    <pre><code>ep humanize preview --survey \
+    <p>Expected Parrot Humanize hosts the survey. Preview the generated EDSL survey once more at the hosting boundary.</p>
+    <pre class="command"><code><span class="prompt">$</span> <span class="program">ep</span> <span class="subcommand">humanize preview</span> <span class="option">--survey</span> \
   vendor-decision/.treffen/collection/decision-core/survey.ep
-
-ep humanize create \
+</code></pre>
+    <p>After the organizer approves what participants will see, create the hosted survey.</p>
+    <pre class="command"><code><span class="prompt">$</span> <span class="program">ep</span> <span class="subcommand">humanize create</span> \
   --jobs vendor-decision/.treffen/collection/decision-core/jobs.ep \
-  --name "Analytics vendor decision prep"
-
-ep humanize create \
-  --jobs vendor-decision/.treffen/collection/migration-interview/jobs.ep \
-  --name "Analytics migration interview"
-
-treffen -C vendor-decision collection register decision-core \
-  --human-survey &lt;survey-uuid&gt;
-treffen -C vendor-decision collection register migration-interview \
-  --human-survey &lt;interview-uuid&gt;
-
-ep humanize links &lt;survey-uuid&gt; \
-  --output vendor-decision/survey-links.csv
-ep humanize links &lt;interview-uuid&gt; \
-  --output vendor-decision/interview-links.csv \
+  --name "Analytics vendor meeting prep"</code></pre>
+    <p>Register the returned survey UUID so Treffen can track collection state.</p>
+    <pre class="command"><code><span class="prompt">$</span> <span class="program">treffen</span> <span class="option">-C</span> <span class="value">vendor-decision</span> <span class="subcommand">collection register</span> <span class="value">decision-core</span> \
+  <span class="option">--human-survey</span> <span class="value">&lt;survey-uuid&gt;</span></code></pre>
+    <p>Email is not required. Export person-specific links and optional QR codes, then send each participant only their own link.</p>
+    <pre class="command"><code><span class="prompt">$</span> <span class="program">ep</span> <span class="subcommand">humanize links</span> <span class="value">&lt;survey-uuid&gt;</span> \
+  --output vendor-decision/survey-links.csv \
   --qr-dir vendor-decision/respondent-qr</code></pre>
-    <pre class="output"><code># Each ep command emits one JSON envelope. Tokenized links stay in files.
-{"status":"ok","data":{"uuid":"survey-uuid","n_responses":0,
- "respondent_url":"https://www.expectedparrot.com/respond/human-surveys/…"},"warnings":[]}
-
-{"status":"ok","data":{"human_survey_uuid":"interview-uuid",
- "saved_to":"vendor-decision/interview-links.csv","respondent_count":2,
- "qr_directory":"vendor-decision/respondent-qr","qr_count":2,
+    <pre class="output"><code>{"status":"ok","data":{"human_survey_uuid":"survey-uuid",
+ "saved_to":"vendor-decision/survey-links.csv","respondent_count":4,
+ "qr_directory":"vendor-decision/respondent-qr","qr_count":4,
  "sensitive":true},"warnings":[]}</code></pre>
     <div class="checkpoint"><strong>Approve the external action.</strong> Before Humanize creation or email delivery, show the organizer the exact instrument, disclosure, recipients, and any model-backed interview cost. Personal links and QR codes are bearer credentials; distribute each privately.</div>
 
     <h4>Distribute without email</h4>
-    <p>The organizer opens the two link tables and sends each person only their assigned URL through Slack, Teams, or direct message. Priya and Marco appear in the survey table; Alice and Chen appear in the interview table. The name-to-link mappings stay organizer-private.</p>
+    <p>The organizer opens the link table and sends each person only their assigned URL through Slack, Teams, or direct message. The name-to-link mapping stays organizer-private.</p>
 
     <h4>Or let Humanize send and remind</h4>
     <pre><code>treffen -C vendor-decision collection deliver decision-core \
   --name "Initial meeting prep" \
   --subject "Five-minute prep for Thursday's vendor decision" \
-  --template invitation.html
-
-treffen -C vendor-decision collection remind decision-core \
-  --not-started --schedule-at "2026-08-12T09:00:00-04:00"
-
-treffen -C vendor-decision collection status --human</code></pre>
+  --template invitation.html</code></pre>
+    <p>A reminder can target only people who have not started rather than resending to everyone.</p>
+    <pre><code>treffen -C vendor-decision collection remind decision-core \
+  --not-started --schedule-at "2026-08-12T09:00:00-04:00"</code></pre>
+    <p>Check response coverage without exposing anyone's answers.</p>
+    <pre><code>treffen -C vendor-decision collection status --human</code></pre>
     <pre class="output"><code>Priya Shah     completed
 Alice Wu       completed
 Chen Okafor    completed
@@ -355,40 +260,35 @@ Marco Ruiz     not started · reminder scheduled
 
 Coverage: 3 of 4 participants</code></pre>
 
-    <h3>3. Ingest: preserve the raw evidence</h3>
+    <h3>6. Retrieve the responses</h3>
     <p>Humanize returns standard EDSL Results. Treffen copies the source package into its evidence store, records a content hash, and normalizes surveys and interview transcripts into one response schema.</p>
-    <pre><code>ep humanize responses &lt;survey-uuid&gt; \
-  --output vendor-decision/survey-responses.ep
-ep humanize responses &lt;interview-uuid&gt; \
-  --output vendor-decision/interview-responses.ep
-
-treffen -C vendor-decision collection ingest decision-core \
-  --results vendor-decision/survey-responses.ep
-treffen -C vendor-decision collection ingest migration-interview \
-  --results vendor-decision/interview-responses.ep
-
-treffen -C vendor-decision validate</code></pre>
+    <p>Download completed responses as a durable EDSL Results package.</p>
+    <pre class="command"><code><span class="prompt">$</span> <span class="program">ep</span> <span class="subcommand">humanize responses</span> <span class="value">&lt;survey-uuid&gt;</span> \
+  <span class="option">--output</span> <span class="value">vendor-decision/survey-responses.ep</span></code></pre>
+    <p>Then give that package to Treffen. The original stays intact while Treffen creates normalized evidence records for analysis.</p>
+    <pre class="command"><code><span class="prompt">$</span> <span class="program">treffen</span> <span class="option">-C</span> <span class="value">vendor-decision</span> <span class="subcommand">collection ingest</span> <span class="value">decision-core</span> \
+  <span class="option">--results</span> <span class="value">vendor-decision/survey-responses.ep</span></code></pre>
     <pre class="output"><code>Responses: 3
-Interview transcripts: 2
 Eligible participants: 4
 Coverage warning: Marco's budget perspective is still missing
 Source package: sha256:4d8…</code></pre>
     <div class="artifact"><strong>Preserved:</strong> both original Results packages, their hashes and source metadata, plus normalized response rows carrying participant, question, privacy, and source references.</div>
 
-    <h3>4. Synthesize: turn responses into reviewable findings</h3>
+    <h3>7. Turn responses into reviewable findings</h3>
     <p>Deterministic work—counts, coverage, ranges, and missing participants—runs locally. Semantic clustering and crux classification use an inspectable EDSL synthesis job. Model output is only a proposal: every citation and count must validate before organizer review.</p>
     <pre><code>treffen -C vendor-decision synthesis build</code></pre>
     <pre class="output"><code>Run required: ep run .treffen/synthesis/syn_01/jobs.ep \
   --output synthesis-results.ep
 Then: treffen synthesis ingest syn_01 --results synthesis-results.ep</code></pre>
     <div class="checkpoint"><strong>Approve model execution.</strong> Review the synthesis prompt, response count, selected model, expected cost, and the fact that participant responses will be processed.</div>
+    <p>Run the inspectable EDSL job after approval.</p>
     <pre><code>ep run vendor-decision/.treffen/synthesis/syn_01/jobs.ep \
-  --output vendor-decision/synthesis-results.ep
-
-treffen -C vendor-decision synthesis ingest syn_01 \
-  --results vendor-decision/synthesis-results.ep
-
-treffen -C vendor-decision synthesis list --human</code></pre>
+  --output vendor-decision/synthesis-results.ep</code></pre>
+    <p>Ingest the result so Treffen can validate its evidence references and recompute quantitative claims.</p>
+    <pre><code>treffen -C vendor-decision synthesis ingest syn_01 \
+  --results vendor-decision/synthesis-results.ep</code></pre>
+    <p>Now list the proposed findings in a readable form.</p>
+    <pre><code>treffen -C vendor-decision synthesis list --human</code></pre>
     <pre class="output"><code>F01  crux_factual  Alice estimates 2 weeks; Chen estimates 6.      medium
                        Structured estimates differ by 4 weeks.
 F02  consensus     Internal build ranks last for all respondents.  high
@@ -397,19 +297,17 @@ F03  crux_values   Criterion budgets split on speed vs control.    medium
 F04  theme          Confidence ranges from 4 to 9 on a 0–10 scale. medium
 F05  gap           Finance constraint missing: Marco has not responded. high</code></pre>
     <p>The organizer opens each finding, follows its response references, and approves, edits, or rejects it. Editing changes the claim but preserves the generated predecessor and citations.</p>
-    <pre><code>treffen -C vendor-decision synthesis show F01 --human
-treffen -C vendor-decision synthesis review F01 --approve
-treffen -C vendor-decision synthesis review F02 --approve
-treffen -C vendor-decision synthesis edit F03 \
-  --claim "The remaining choice is implementation speed versus data control."
-treffen -C vendor-decision synthesis review F04 --approve
-treffen -C vendor-decision synthesis review F05 --approve</code></pre>
+    <pre><code>treffen -C vendor-decision synthesis show F01 --human</code></pre>
+    <p>If the evidence supports it, approve it. Repeat the inspect-and-review step for each finding; edit or reject claims that overstate the responses.</p>
+    <pre><code>treffen -C vendor-decision synthesis review F01 --approve</code></pre>
 
-    <h3>5. Design: make minutes follow disagreement</h3>
+    <h3>8. Create the pre-read and meeting plan</h3>
     <p>Only reviewed findings feed meeting design. The factual estimate becomes an async fix-it; rejected options and shared context go into the pre-read; the values crux receives most of the agenda.</p>
-    <pre><code>treffen -C vendor-decision design build
-treffen -C vendor-decision design show recommendation --human
-treffen -C vendor-decision design show agenda --human</code></pre>
+    <pre><code>treffen -C vendor-decision design build</code></pre>
+    <p>Open the pre-read first. It carries shared context and settled points so participants do not need to reconstruct them aloud.</p>
+    <pre><code>treffen -C vendor-decision design show pre-read --human</code></pre>
+    <p>Then inspect the proposed agenda. It allocates time to what remains unresolved.</p>
+    <pre><code>treffen -C vendor-decision design show agenda --human</code></pre>
     <pre class="output"><code>Recommendation: HOLD, but resolve migration estimate first
 
 00:00–02:00  Confirm outcome and known constraints
@@ -418,21 +316,22 @@ treffen -C vendor-decision design show agenda --human</code></pre>
 20:00–27:00  Choose Buildly or MetricFlow
 27:00–30:00  Record owner, dissent, and next action</code></pre>
     <div class="artifact"><strong>Drafted:</strong> <code>agenda.md</code>, <code>pre-read.md</code>, <code>fixits.md</code>, and <code>recommendation.json</code>, each tied to the reviewed finding revision.</div>
-    <pre><code>treffen -C vendor-decision privacy check --audience participants
-treffen -C vendor-decision design approve --revision &lt;design-hash&gt;
-treffen -C vendor-decision export \
+    <p>Before sharing anything, check the participant-facing view for private evidence or bearer links.</p>
+    <pre><code>treffen -C vendor-decision privacy check --audience participants</code></pre>
+    <p>After organizer approval, export the pre-read and agenda. The organizer can also give these evidence-backed materials to a meeting agent as its briefing.</p>
+    <pre><code>treffen -C vendor-decision export \
   --audience participants --format html --output vendor-decision/exports</code></pre>
     <div class="checkpoint"><strong>Approve participant-facing materials.</strong> The agenda and pre-read are snapshots. A late response makes their approval stale until the organizer includes or explicitly excludes it and rebuilds.</div>
 
-    <h3>6. Close out: record why the decision was made</h3>
+    <h3>9. Record what happened</h3>
     <p>After the meeting, the organizer supplies notes or a transcript. Treffen reconciles the outcome against the pre-work and drafts a durable record rather than pretending the pre-meeting synthesis was the final truth.</p>
-    <pre><code>treffen -C vendor-decision closeout attendance set priya attended
-treffen -C vendor-decision closeout attendance set alice attended
-treffen -C vendor-decision closeout attendance set chen absent
-treffen -C vendor-decision closeout attendance set marco attended
-treffen -C vendor-decision closeout add-notes meeting-notes.md
-treffen -C vendor-decision closeout build
-treffen -C vendor-decision closeout show --human</code></pre>
+    <p>First record actual attendance. This is separate from the expectations entered before the meeting.</p>
+    <pre><code>treffen -C vendor-decision closeout attendance set priya attended</code></pre>
+    <p>Repeat for the other participants, then attach the organizer's notes.</p>
+    <pre><code>treffen -C vendor-decision closeout add-notes meeting-notes.md</code></pre>
+    <p>Build and inspect the closeout record.</p>
+    <pre><code>treffen -C vendor-decision closeout build</code></pre>
+    <pre><code>treffen -C vendor-decision closeout show --human</code></pre>
     <pre class="output"><code>Decision: Choose MetricFlow
 Why: Faster implementation outweighed the control advantage of Buildly
 Dissent: Alice preferred Buildly's ownership model
@@ -507,5 +406,28 @@ treffen --human guide</code></pre>
 
   <footer><div class="footer-brand"><img src="assets/expected-parrot-logo.svg" alt=""><span><strong>Treffen</strong><br>An open-source Expected Parrot research tool.</span></div><p>MIT Licensed · © 2026 Expected Parrot, Inc.</p></footer>
 </article></main>
+<script>
+  document.querySelectorAll('.walkthrough pre:not(.output) code').forEach((block) => {
+    if (block.querySelector('span') || block.closest('details.output')) return;
+    block.parentElement.classList.add('command');
+    const parts = block.textContent.split(/(#[^\n]*|"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|--?[a-zA-Z][\w-]*|\b(?:treffen|ep)\b)/g);
+    block.textContent = '';
+    parts.forEach((part) => {
+      if (!part) return;
+      let kind = '';
+      if (part === 'treffen' || part === 'ep') kind = 'program';
+      else if (/^--?/.test(part)) kind = 'option';
+      else if (/^["']/.test(part)) kind = 'value';
+      else if (/^#/.test(part)) kind = 'comment';
+      if (!kind) block.append(document.createTextNode(part));
+      else {
+        const span = document.createElement('span');
+        span.className = kind;
+        span.textContent = part;
+        block.append(span);
+      }
+    });
+  });
+</script>
 </body>
 </html>
