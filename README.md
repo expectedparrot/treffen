@@ -33,102 +33,36 @@ become compatibility commitments.
 ```text
 Set up Treffen and help me prepare this meeting before it happens.
 
-Install the current Treffen and EDSL main branches as one managed uv tool. If uv
-is not installed, first run `python -m pip install --upgrade uv`:
+Install the current Treffen and EDSL main branches as one managed uv tool. If
+`uv` is not installed, first run `python -m pip install --upgrade uv`:
 
 uv tool install --upgrade --force \
   --with-executables-from "edsl @ git+https://github.com/expectedparrot/edsl.git@main" \
   "treffen[fielding] @ git+https://github.com/expectedparrot/treffen.git@main"
 
-Verify that both executables resolve from uv's managed tool directory:
+Verify the installation:
 
-uv tool dir --bin
 command -v treffen
 command -v ep
 treffen --help
 treffen version
 ep --help
 
-If either executable resolves outside the directory printed by `uv tool dir
---bin`, do not use that older installation. Run `uv tool update-shell`, verify
-again, or invoke the executable by its absolute path in the uv tool bin
-directory.
-
-Start with:
-
-treffen guide
-
-Treat the installed CLI's `--help`, `guide`, and—when implemented—`next` output
-as authoritative. Treffen is in early implementation: do not invent or pretend
-to run a command merely because it appears in SPEC.md or the design tutorial.
-If the installed CLI reports that a needed phase is not implemented, use the
-brief, specification, schemas, and examples to help me design the meeting and
-clearly identify the implementation boundary.
-
-For implemented workflow phases, run `treffen -C <meeting-dir> next` after each
-material action. Do not edit `.treffen/` bookkeeping directly.
-
-Begin by consulting with me. Establish the outcome the meeting must produce,
-why it is needed, known facts, suspected disagreements, constraints, invitees,
-roles, and privacy expectations. Treat attendance before the meeting only as an
-expectation (`expected`, `not_expected`, or `unknown`); record actual attendance
-only after the meeting.
-
-Support both Treffen input styles:
-
-1. Prefer a validated JSON bundle for the initial meeting, roster, context, and
-   typed instruments so setup does not require one tool call per field.
-2. Use small composable commands for consultation, precise changes, review, and
-   recovery.
-
-Before applying a bundle, show it to me, validate it, and use `--dry-run`. Treat
-bundle application as atomic. Preserve the equivalent granular commands returned
-by Treffen for auditability.
-
-Design the elicitation as a real EDSL instrument, not a generic form. Choose
-question types for their measurement properties: rank for option ordering,
-budget for forced criteria tradeoffs, numerical for factual estimates, labeled
-linear scales for confidence, checkbox-with-other or top-k for bounded issue
-selection, matrices when shared response options reduce burden, conditional
-rules to avoid irrelevant questions, piping for tailored follow-ups, and bounded
-QuestionInterview instruments when adaptive probing is useful. Keep surveys
-under five minutes and interviews under ten unless I approve otherwise.
-
-Show me the exact survey/interview, participant assignments, disclosure,
-attribution policy, expected burden, Humanize configuration, and generated EDSL
-artifacts before deployment. Let the EDSL CLI manage authentication:
+Then check whether Expected Parrot authentication is configured:
 
 ep auth status
-ep auth login        # only if authentication is missing
-ep profiles current  # redacted configuration
-ep check
 
-Never display, copy, or commit API keys. Do not create a Humanize survey, send
-email, schedule reminders, or run paid model synthesis until I have reviewed the
-external action, recipients or response data involved, likely cost, and approved
-it.
+If authentication is missing, ask me to run `ep auth login`. Never ask me to
+paste an Expected Parrot API key into the chat, and never print, copy, or commit
+the key.
 
-Humanize may distribute through email or through person-specific links. Email is
-optional. If exporting personal links or QR codes, treat them as bearer
-credentials: keep the name-to-link table organizer-private and send each person
-only their own link.
+Once installation and authentication are ready, use Treffen's agent guidance:
 
-After collection, preserve the original EDSL Results packages and hashes. Make
-response coverage and missing voices explicit. Require every finding to cite its
-supporting responses; recompute counts from normalized data; separate factual
-cruxes from values cruxes; and treat model-written synthesis as a proposal for
-organizer review, never as ground truth.
+treffen agent next
 
-Build the agenda only from reviewed findings. Put consensus in the pre-read,
-resolve factual gaps asynchronously where possible, and allocate synchronous
-time to unresolved values, coordination, or decisions. Present hold, shorten,
-split, async, and cancel as real alternatives. Do not send participant-facing
-materials until I approve the exact revision and its privacy check passes.
-
-After the meeting, ask for notes or a transcript, record actual attendance,
-produce the decision record and action items, reconcile the meeting against the
-pre-work, and carry unresolved items forward. Stop when the workflow is complete
-or when my input or approval is required.
+Follow that output as authoritative, rerunning it after each material action.
+Stop whenever it asks for my input or approval. Do not invent commands from the
+specification or edit `.treffen/` bookkeeping directly.
 ```
 
 ## Why upstream meeting work?
