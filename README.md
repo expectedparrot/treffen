@@ -20,9 +20,13 @@ discussion.
 
 Treffen is in design and early implementation. [SPEC.md](SPEC.md) defines the
 proposed v1 contract and [brief.md](brief.md) explains the product. The current
-package installs a small discovery CLI; most commands shown in the specification,
-tutorial, examples, and this README describe the target v1 interface and are not
-implemented yet.
+package implements a usable local path through project initialization,
+consultation state, plan approval, instrument bundles, collection manifests,
+immutable response-package ingestion, evidence-backed finding review, meeting
+design, and close-out. State-aware guidance is available through
+`treffen agent next` (also available as `treffen next`). Commands involving
+hosted Expected Parrot execution remain explicit, organizer-approved external
+steps; some advanced commands in the specification are still target-v1 design.
 
 That distinction is deliberate: the repository is public early so the workflow,
 instrument design, privacy model, and CLI ergonomics can be reviewed before they
@@ -268,6 +272,65 @@ review, and precise change. Neither path bypasses approval gates.
 
 Treffen owns the meeting workflow and local evidence trail. Expected Parrot owns
 web presentation and collection.
+
+## Rehearse with synthetic personas
+
+Treffen can exercise the same workflow without Humanize or real participants.
+Install the simulation extra, configure one organizer persona and one attendee
+persona for every participant, then run the approved instruments directly with
+EDSL:
+
+```bash
+python -m pip install -e ".[simulation]"
+```
+
+```json
+{
+  "organizer": {
+    "display_name": "Olivia",
+    "traits": {"role": "facilitator"},
+    "instructions": "Seek a clear decision and preserve dissent."
+  },
+  "attendees": [
+    {
+      "participant_id": "priya",
+      "display_name": "Priya",
+      "traits": {"role": "decision owner", "priority": "speed"}
+    }
+  ]
+}
+```
+
+```bash
+treffen -C vendor-decision simulate configure --input personas.json
+treffen -C vendor-decision simulate survey --model gpt-4o-mini
+treffen -C vendor-decision simulate synthesize --model gpt-4o-mini
+
+# Review every generated finding before it can shape the agenda.
+treffen -C vendor-decision synthesis list
+treffen -C vendor-decision synthesis review <finding-id> --approve
+treffen -C vendor-decision design build
+treffen -C vendor-decision design approve
+
+treffen -C vendor-decision simulate meeting --model gpt-4o-mini --max-turns 12
+```
+
+`simulate survey` uses EDSL directly and writes full results plus normalized
+response references under `.treffen/simulation/`. `simulate meeting` uses the
+[Expected Parrot Conversation package](https://github.com/expectedparrot/conversation)
+for a transcript-aware, turn-taking discussion. The organizer is the focal
+speaker, alternating with attendees to facilitate the approved agenda. The full
+conversation is retained as EDSL Results and as a readable transcript before
+the organizer persona creates the follow-up report. All resulting material is
+labeled synthetic and kept separate from actual participant evidence and
+close-out.
+
+Local EDSL execution does not necessarily mean offline inference. The selected
+model may use a remote provider. `simulate survey` and `simulate synthesize`
+support `--disable-remote-inference` where the configured EDSL model permits it.
+The current Conversation package runs turns through Expected Parrot Coop, so
+`simulate meeting --disable-remote-inference` fails explicitly instead of
+silently using remote inference.
 
 An instrument build produces inspectable EDSL packages and a manifest. After
 organizer approval, Humanize can create the hosted surveys:

@@ -22,6 +22,10 @@ dependencies = ["click>=8.1"]
 [project.optional-dependencies]
 dev = ["pytest>=8", "ruff>=0.6"]
 fielding = ["edsl>=1.0.8"]
+simulation = [
+  "edsl>=1.0.8",
+  "conversation @ git+https://github.com/expectedparrot/conversation.git@main",
+]
 
 [project.scripts]
 treffen = "treffen.cli:main"
