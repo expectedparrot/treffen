@@ -76,7 +76,7 @@ def test_init_rejects_invalid_datetime(tmp_path):
     assert payload["errors"][0]["code"] == "invalid_datetime"
 
 
-def test_vendor_bundle_reaches_safe_external_boundary(tmp_path):
+def test_vendor_bundle_reaches_safe_external_boundary(tmp_path, monkeypatch):
     runner = CliRunner()
     repository = Path(__file__).parents[1]
     meeting = tmp_path / "vendor-decision"
@@ -105,7 +105,35 @@ def test_vendor_bundle_reaches_safe_external_boundary(tmp_path):
     assert payload["data"]["action"]["kind"] == "execution_choice"
     assert payload["data"]["action"]["requires_approval"] is True
     assert (meeting / ".treffen/collection/decision-core/manifest.json").is_file()
-    assert (meeting / ".treffen/collection/migration-interview/survey.json").is_file()
+    assert (meeting / ".treffen/collection/migration-interview/survey.ep").is_file()
+    assert (meeting / ".treffen/collection/migration-interview/agent_list.ep").is_file()
+    assert (meeting / ".treffen/collection/migration-interview/jobs.ep").is_file()
+
+    from edsl import AgentList, Jobs, Survey
+
+    directory = meeting / ".treffen/collection/decision-core"
+    assert len(Survey.git.load(directory / "survey.ep").questions) == 7
+    assert len(AgentList.git.load(directory / "agent_list.ep")) == 2
+    assert isinstance(Jobs.git.load(directory / "jobs.ep"), Jobs)
+    schema = json.loads((directory / "humanize-schema.json").read_text())
+    assert set(schema) == {"questions"}
+    assert schema["questions"]["option_ranking"]["optional"] is False
+
+    refused = runner.invoke(cli, ["-C", str(meeting), "collection", "deploy", "decision-core"])
+    assert json.loads(refused.output)["errors"][0]["code"] == "approval_required"
+    monkeypatch.setattr(
+        "treffen.cli.run_ep",
+        lambda command: {"status": "ok", "data": {"human_survey_uuid": "survey-123", "command": command}},
+    )
+    deployed = runner.invoke(
+        cli, ["-C", str(meeting), "collection", "deploy", "decision-core", "--approve"]
+    )
+    assert deployed.exit_code == 0, deployed.output
+    remote = json.loads((directory / "remote.json").read_text())
+    assert remote["human_survey_uuid"] == "survey-123"
+    command = remote["create_response"]["data"]["command"]
+    assert "--schema" in command
+    assert "--agent_list" not in command
 
 
 def test_dry_run_init_writes_nothing(tmp_path):

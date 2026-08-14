@@ -132,11 +132,19 @@ def build_question(specification: dict[str, Any]) -> Any:
         from edsl import (
             QuestionBudget,
             QuestionCheckBox,
+            QuestionCheckBoxWithOther,
+            QuestionCompute,
+            QuestionFileUpload,
             QuestionFreeText,
             QuestionInterview,
             QuestionLinearScale,
+            QuestionList,
+            QuestionMatrix,
             QuestionMultipleChoice,
+            QuestionMultipleChoiceWithOther,
+            QuestionNumerical,
             QuestionRank,
+            QuestionTopK,
             QuestionYesNo,
         )
     except ImportError as error:
@@ -146,7 +154,7 @@ def build_question(specification: dict[str, Any]) -> Any:
     kind = specification["type"]
     if kind == "yes_no":
         return QuestionYesNo(**common)
-    if kind in {"multiple_choice", "multiple_choice_with_other", "likert_five"}:
+    if kind in {"multiple_choice", "likert_five"}:
         options = specification.get("options") or [
             "Strongly disagree",
             "Disagree",
@@ -155,12 +163,37 @@ def build_question(specification: dict[str, Any]) -> Any:
             "Strongly agree",
         ]
         return QuestionMultipleChoice(**common, question_options=options, use_code=False)
-    if kind in {"checkbox", "checkbox_with_other", "top_k"}:
+    if kind == "multiple_choice_with_other":
+        return QuestionMultipleChoiceWithOther(
+            **common,
+            question_options=specification["options"],
+            other_option_text=specification.get("other_option_text", "Other"),
+        )
+    if kind == "checkbox":
         return QuestionCheckBox(
             **common,
             question_options=specification["options"],
             min_selections=specification.get("min_selections"),
             max_selections=specification.get("max_selections"),
+        )
+    if kind == "checkbox_with_other":
+        return QuestionCheckBoxWithOther(
+            **common,
+            question_options=specification["options"],
+            min_selections=specification.get("min_selections"),
+            max_selections=specification.get("max_selections"),
+            other_option_text=specification.get("other_option_text", "Other"),
+        )
+    if kind == "top_k":
+        selections = specification.get("num_selections") or specification.get("max_selections")
+        if selections is None:
+            raise SimulationRuntimeError("top_k questions require num_selections or max_selections")
+        return QuestionTopK(
+            **common,
+            question_options=specification["options"],
+            min_selections=selections,
+            max_selections=selections,
+            use_code=False,
         )
     if kind == "rank":
         return QuestionRank(
@@ -176,15 +209,36 @@ def build_question(specification: dict[str, Any]) -> Any:
     if kind == "linear_scale":
         labels = {int(key): value for key, value in specification.get("option_labels", {}).items()}
         return QuestionLinearScale(**common, question_options=specification["options"], option_labels=labels)
+    if kind == "numerical":
+        return QuestionNumerical(
+            **common,
+            min_value=specification.get("min_value"),
+            max_value=specification.get("max_value"),
+        )
+    if kind == "matrix":
+        return QuestionMatrix(
+            **common,
+            question_items=specification["items"],
+            question_options=specification["options"],
+            option_labels=specification.get("option_labels"),
+        )
+    if kind == "list":
+        return QuestionList(
+            **common,
+            min_list_items=specification.get("min_selections"),
+            max_list_items=specification.get("max_selections"),
+        )
+    if kind == "file_upload":
+        return QuestionFileUpload(**common)
+    if kind == "compute":
+        return QuestionCompute(**common)
     if kind == "interview":
         return QuestionInterview(
             **common, interview_guide=specification["interview_guide"], max_turns=specification["max_turns"]
         )
-    # EDSL types without a stable direct mapping remain semantically explicit in the prompt.
-    text = specification["text"]
-    if specification.get("options"):
-        text += f"\nAllowed options: {json.dumps(specification['options'])}"
-    return QuestionFreeText(question_name=common["question_name"], question_text=text)
+    if kind == "free_text":
+        return QuestionFreeText(**common)
+    raise SimulationRuntimeError(f"unsupported EDSL question type: {kind}")
 
 
 def edsl_objects(

@@ -338,8 +338,7 @@ organizer approval, Humanize can create the hosted surveys:
 ```bash
 ep humanize preview --survey .treffen/collection/decision-core/survey.ep
 
-ep humanize create \
-  --jobs .treffen/collection/decision-core/jobs.ep \
+treffen collection deploy decision-core --approve \
   --name "Analytics vendor decision prep"
 ```
 
@@ -349,13 +348,12 @@ An EDSL AgentList can contain names and stable participant IDs without email.
 Humanize generates one tracked, tokenized link per rostered person:
 
 ```bash
-ep humanize links <human-survey-uuid> \
-  --output respondent-links.csv \
-  --qr-dir respondent-qr
+treffen collection respondents decision-core \
+  --output respondent-records.json
 ```
 
-The CSV maps names and traits to personal URLs and optional QR paths. URLs and QR
-codes are bearer credentials. Do not print or publish the table; send each person
+The response maps names and traits to personal URLs. URLs are bearer credentials.
+Do not print or publish the file; send each person
 only their own assignment.
 
 ### Optional email and reminders
@@ -368,12 +366,12 @@ approval.
 ### Retrieve responses
 
 ```bash
-ep humanize responses <human-survey-uuid> --output responses.ep
-treffen -C vendor-decision collection ingest decision-core \
-  --results responses.ep
+treffen collection fetch decision-core
 ```
 
-The original Results package is copied and hashed before normalization.
+Treffen asks Humanize for a native Results package, then copies, hashes, and
+normalizes it. `collection ingest --results responses.ep` remains available for
+packages retrieved separately.
 
 ## Attendance is expectation, then observation
 

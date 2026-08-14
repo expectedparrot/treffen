@@ -20,7 +20,7 @@ classifiers = [
 dependencies = ["click>=8.1"]
 
 [project.optional-dependencies]
-dev = ["pytest>=8", "ruff>=0.6"]
+dev = ["pytest>=8", "ruff>=0.6", "edsl>=1.0.8"]
 fielding = ["edsl>=1.0.8"]
 simulation = [
   "edsl>=1.0.8",

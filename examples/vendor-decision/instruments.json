@@ -85,11 +85,8 @@
             "interview_mode": "text",
             "text_interview_config": {
               "interviewer_name": "Treffen research partner",
-              "checklist_path": "migration-checklist.json",
-              "structured_questions": {"allowed_types": ["numerical", "multiple_choice"]},
               "end_policy": {
-                "control": "interviewer_gated",
-                "participant_chat_after_complete": "locked"
+                "control": "interviewer_gated"
               }
             }
           }

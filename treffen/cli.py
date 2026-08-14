@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import re
 import shutil
+import subprocess
 from datetime import datetime
 from pathlib import Path
 from typing import Any
@@ -12,6 +13,7 @@ from typing import Any
 import click
 
 from . import __version__
+from .fielding import FieldingError, build_edsl_artifacts, normalize_results
 from .simulation import (
     SimulationRuntimeError,
     build_shared_brief,
@@ -298,7 +300,7 @@ def next_action(root: Path | None, project: dict[str, Any] | None) -> dict[str, 
         "action": {
             "kind": "execution_choice",
             "requires_approval": True,
-            "commands": [f"ep humanize preview --survey .treffen/collection/{key}/survey.json" for key in instruments],
+            "commands": [f"ep humanize preview --survey .treffen/collection/{key}/survey.ep" for key in instruments],
             "then": "After organizer approval, create the Humanize survey and register its UUID.",
             "simulation_command": "treffen simulate survey --model <model>",
         },
@@ -776,20 +778,44 @@ def collection_build(ctx: click.Context, instrument_id: str | None) -> None:
     artifacts = []
     for key, instrument in selected.items():
         directory = root / ".treffen" / "collection" / key
-        survey = directory / "survey.json"
-        write_json(survey, instrument)
+        try:
+            built = build_edsl_artifacts(instrument, state.get("participants", {}), directory)
+        except FieldingError as error:
+            fail(
+                "treffen collection build",
+                "fielding_error",
+                str(error),
+                "Install the fielding extra or correct the instrument.",
+                human=ctx.obj["human"],
+            )
+        survey = Path(built["paths"]["survey"])
+        agent_list = Path(built["paths"]["agent_list"])
+        jobs = Path(built["paths"]["jobs"])
+        schema = Path(built["schema_path"])
         manifest = {
             "schema_version": "1.0",
             "instrument_id": key,
             "input_hash": digest(instrument),
+            "plan_revision": read_json(root / ".treffen" / "plan" / "approved.json").get("revision"),
             "expected_responses": len(instrument["participants"]),
             "privacy_policy": instrument["privacy_policy"],
+            "artifacts": {
+                "survey": str(survey),
+                "agent_list": str(agent_list),
+                "jobs": str(jobs),
+                "schema": str(schema),
+            },
+            "git_commits": built["commits"],
             "preview_command": f"ep humanize preview --survey {survey}",
+            "create_command": f"ep humanize create --jobs {jobs} --schema {schema} --name {json.dumps(state['project']['title'] + ' — ' + key)}",
+            "status_command": "ep humanize status <human-survey-uuid>",
+            "respondents_command": "ep humanize respondents <human-survey-uuid>",
+            "responses_command": f"ep humanize responses <human-survey-uuid> --output {key}-responses.ep",
             "requires_organizer_approval": True,
         }
         manifest_path = directory / "manifest.json"
         write_json(manifest_path, manifest)
-        artifacts.extend([str(survey), str(manifest_path)])
+        artifacts.extend([str(survey), str(agent_list), str(jobs), str(schema), str(manifest_path)])
     append_event(root, "collection.built", {"instruments": list(selected)})
     emit(
         "treffen collection build",
@@ -824,6 +850,178 @@ def collection_register(ctx: click.Context, instrument_id: str, human_survey: st
     )
 
 
+def run_ep(command: list[str]) -> dict[str, Any]:
+    completed = subprocess.run(command, capture_output=True, text=True, check=False)
+    if completed.returncode:
+        raise FieldingError(completed.stderr.strip() or completed.stdout.strip() or "Expected Parrot command failed")
+    try:
+        return json.loads(completed.stdout)
+    except json.JSONDecodeError as error:
+        raise FieldingError(f"Expected Parrot returned non-JSON output: {completed.stdout.strip()}") from error
+
+
+def find_uuid(value: Any) -> str | None:
+    if isinstance(value, dict):
+        for key in ("human_survey_uuid", "uuid", "id"):
+            if isinstance(value.get(key), str):
+                return value[key]
+        for child in value.values():
+            found = find_uuid(child)
+            if found:
+                return found
+    if isinstance(value, list):
+        for child in value:
+            found = find_uuid(child)
+            if found:
+                return found
+    return None
+
+
+@collection.command("deploy")
+@click.argument("instrument_id")
+@click.option("--approve", is_flag=True, help="Confirm explicit organizer approval for external creation.")
+@click.option("--name")
+@click.pass_context
+def collection_deploy(ctx: click.Context, instrument_id: str, approve: bool, name: str | None) -> None:
+    """Create an approved Humanize survey and register its UUID."""
+    root, project = load_project(ctx, "treffen collection deploy")
+    directory = root / ".treffen" / "collection" / instrument_id
+    manifest = read_json(directory / "manifest.json")
+    if not manifest:
+        fail(
+            "treffen collection deploy",
+            "collection_missing",
+            f"Instrument {instrument_id} is not built.",
+            "Build it first.",
+            human=ctx.obj["human"],
+        )
+    if not approve:
+        fail(
+            "treffen collection deploy",
+            "approval_required",
+            "External Humanize creation requires explicit organizer approval.",
+            "Review the Survey, AgentList, schema, and manifest; then rerun with --approve.",
+            human=ctx.obj["human"],
+        )
+    command = [
+        "ep",
+        "humanize",
+        "create",
+        "--jobs",
+        manifest["artifacts"]["jobs"],
+        "--schema",
+        manifest["artifacts"]["schema"],
+        "--name",
+        name or f"{project['title']} — {instrument_id}",
+    ]
+    try:
+        result = run_ep(command)
+        human_survey = find_uuid(result)
+        if not human_survey:
+            raise FieldingError("Humanize creation succeeded but no survey UUID was returned")
+    except FieldingError as error:
+        fail(
+            "treffen collection deploy",
+            "external_execution_error",
+            str(error),
+            "Check `ep auth status` and retry; successful prior creation can be recovered with `collection register`.",
+            human=ctx.obj["human"],
+        )
+    remote = {
+        "human_survey_uuid": human_survey,
+        "created_at": datetime.now().astimezone().isoformat(),
+        "create_response": result,
+    }
+    path = directory / "remote.json"
+    write_json(path, remote)
+    append_event(root, "collection.deployed", {"instrument_id": instrument_id, "human_survey_uuid": human_survey})
+    emit(
+        "treffen collection deploy",
+        {
+            "message": f"Created and registered Humanize survey {human_survey}.",
+            "remote": remote,
+            "artifacts": [str(path)],
+        },
+        human=ctx.obj["human"],
+    )
+
+
+@collection.command("remote-status")
+@click.argument("instrument_id")
+@click.pass_context
+def collection_remote_status(ctx: click.Context, instrument_id: str) -> None:
+    """Fetch current Humanize status without mutating workflow state."""
+    root, _ = load_project(ctx, "treffen collection remote-status")
+    remote = read_json(root / ".treffen" / "collection" / instrument_id / "remote.json")
+    if not remote:
+        fail(
+            "treffen collection remote-status",
+            "registration_missing",
+            "No Humanize UUID is registered.",
+            "Deploy or register the instrument first.",
+            human=ctx.obj["human"],
+        )
+    try:
+        result = run_ep(["ep", "humanize", "status", remote["human_survey_uuid"]])
+    except FieldingError as error:
+        fail(
+            "treffen collection remote-status",
+            "external_execution_error",
+            str(error),
+            "Check authentication and network access.",
+            human=ctx.obj["human"],
+        )
+    emit(
+        "treffen collection remote-status",
+        {"message": f"Fetched status for {instrument_id}.", "remote_status": result},
+        human=ctx.obj["human"],
+    )
+
+
+@collection.command("respondents")
+@click.argument("instrument_id")
+@click.option("--output", type=click.Path(dir_okay=False, path_type=Path))
+@click.pass_context
+def collection_respondents(ctx: click.Context, instrument_id: str, output: Path | None) -> None:
+    """Fetch tracked respondent records; output may contain bearer URLs."""
+    root, _ = load_project(ctx, "treffen collection respondents")
+    directory = root / ".treffen" / "collection" / instrument_id
+    remote = read_json(directory / "remote.json")
+    if not remote:
+        fail(
+            "treffen collection respondents",
+            "registration_missing",
+            "No Humanize UUID is registered.",
+            "Deploy or register the instrument first.",
+            human=ctx.obj["human"],
+        )
+    try:
+        result = run_ep(["ep", "humanize", "respondents", remote["human_survey_uuid"]])
+    except FieldingError as error:
+        fail(
+            "treffen collection respondents",
+            "external_execution_error",
+            str(error),
+            "Check authentication and network access.",
+            human=ctx.obj["human"],
+        )
+    path = output or directory / "respondents.json"
+    path = path if path.is_absolute() else root / path
+    write_json(path, result)
+    data = result.get("data", {}) if isinstance(result, dict) else {}
+    respondent_records = data.get("respondents", []) if isinstance(data, dict) else data
+    emit(
+        "treffen collection respondents",
+        {
+            "message": "Saved sensitive respondent records without printing their contents.",
+            "count": len(respondent_records) if isinstance(respondent_records, list) else None,
+            "artifacts": [str(path)],
+            "warnings": ["Respondent records may contain bearer URLs; do not publish this file."],
+        },
+        human=ctx.obj["human"],
+    )
+
+
 @collection.command("ingest")
 @click.argument("instrument_id")
 @click.option(
@@ -836,28 +1034,117 @@ def collection_register(ctx: click.Context, instrument_id: str, human_survey: st
 @click.pass_context
 def collection_ingest(ctx: click.Context, instrument_id: str, result_paths: tuple[Path, ...]) -> None:
     root, _ = load_project(ctx, "treffen collection ingest")
-    directory = root / ".treffen" / "collection" / instrument_id
-    if not (directory / "manifest.json").exists():
+    try:
+        artifacts, response_count = ingest_results(root, instrument_id, result_paths)
+    except FieldingError as error:
         fail(
             "treffen collection ingest",
-            "collection_missing",
-            f"Instrument {instrument_id} is not built.",
-            "Build it first.",
+            "results_invalid",
+            str(error),
+            "Provide a valid EDSL Results .ep, .json, or .json.gz package.",
             human=ctx.obj["human"],
         )
+    append_event(
+        root,
+        "collection.ingested",
+        {"instrument_id": instrument_id, "files": artifacts, "responses": response_count},
+    )
+    emit(
+        "treffen collection ingest",
+        {
+            "message": f"Ingested {len(result_paths)} immutable result package(s) and normalized {response_count} responses.",
+            "instrument_id": instrument_id,
+            "responses": response_count,
+            "artifacts": artifacts,
+            "warnings": ["Raw packages are organizer-private and are never exported directly."],
+        },
+        human=ctx.obj["human"],
+    )
+
+
+def ingest_results(root: Path, instrument_id: str, result_paths: tuple[Path, ...]) -> tuple[list[str], int]:
+    """Copy immutable Results packages and merge their normalized rows."""
+    directory = root / ".treffen" / "collection" / instrument_id
+    if not (directory / "manifest.json").exists():
+        raise FieldingError(f"instrument {instrument_id} is not built")
     artifacts = []
+    normalized = []
     for source in result_paths:
         content_hash = digest({"bytes": source.read_bytes().hex()})
         target = directory / "raw" / f"{content_hash[:16]}-{source.name}"
         target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(source, target)
         artifacts.append(str(target))
-    append_event(root, "collection.ingested", {"instrument_id": instrument_id, "files": artifacts})
+        try:
+            rows = normalize_results(target, instrument_id)
+        except FieldingError as error:
+            target.unlink(missing_ok=True)
+            raise error
+        for row in rows:
+            row["source_hash"] = content_hash
+        normalized.extend(rows)
+    normalized_path = directory / "normalized.jsonl"
+    existing = []
+    if normalized_path.exists():
+        existing = [json.loads(line) for line in normalized_path.read_text().splitlines() if line.strip()]
+    known = {(item["source_hash"], item["source_index"]) for item in existing}
+    merged = existing + [item for item in normalized if (item["source_hash"], item["source_index"]) not in known]
+    normalized_path.write_text("".join(json.dumps(item, sort_keys=True) + "\n" for item in merged))
+    artifacts.append(str(normalized_path))
+    return artifacts, len(normalized)
+
+
+@collection.command("fetch")
+@click.argument("instrument_id")
+@click.option("--output", type=click.Path(dir_okay=False, path_type=Path))
+@click.pass_context
+def collection_fetch(ctx: click.Context, instrument_id: str, output: Path | None) -> None:
+    """Retrieve Humanize responses and ingest the native EDSL Results package."""
+    root, _ = load_project(ctx, "treffen collection fetch")
+    directory = root / ".treffen" / "collection" / instrument_id
+    remote = read_json(directory / "remote.json")
+    if not remote:
+        fail(
+            "treffen collection fetch",
+            "registration_missing",
+            "No Humanize UUID is registered.",
+            "Deploy or register the instrument first.",
+            human=ctx.obj["human"],
+        )
+    result_path = output or directory / "downloads" / "responses.ep"
+    result_path = result_path if result_path.is_absolute() else root / result_path
+    result_path.parent.mkdir(parents=True, exist_ok=True)
+    try:
+        run_ep(
+            [
+                "ep",
+                "humanize",
+                "responses",
+                remote["human_survey_uuid"],
+                "--output",
+                str(result_path),
+            ]
+        )
+        artifacts, response_count = ingest_results(root, instrument_id, (result_path,))
+    except FieldingError as error:
+        fail(
+            "treffen collection fetch",
+            "external_execution_error",
+            str(error),
+            "Check authentication, Humanize status, and the returned Results package.",
+            human=ctx.obj["human"],
+        )
+    append_event(
+        root,
+        "collection.fetched",
+        {"instrument_id": instrument_id, "files": artifacts, "responses": response_count},
+    )
     emit(
-        "treffen collection ingest",
+        "treffen collection fetch",
         {
-            "message": f"Ingested {len(artifacts)} immutable result package(s).",
+            "message": f"Fetched and normalized {response_count} Humanize responses.",
             "instrument_id": instrument_id,
+            "responses": response_count,
             "artifacts": artifacts,
             "warnings": ["Raw packages are organizer-private and are never exported directly."],
         },
