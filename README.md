@@ -16,6 +16,8 @@ discussion.
 
 **[Open the worked Treffen tutorial](https://expectedparrot.github.io/treffen/)**
 
+Run `treffen guide` for the workflow and `treffen next` in the project directory for the next step.
+
 ## Status
 
 Treffen is in design and early implementation. [SPEC.md](SPEC.md) defines the
