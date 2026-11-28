@@ -16,6 +16,8 @@ discussion.
 
 **[Open the worked Treffen tutorial](https://expectedparrot.github.io/treffen/)**
 
+Planning a study with Treffen? Read the [workflow guide](GUIDE.md) before drafting the plan. It is available before installation.
+
 ## Status
 
 Treffen is in design and early implementation. [SPEC.md](SPEC.md) defines the
